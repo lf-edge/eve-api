@@ -4,8 +4,9 @@ Rust protobuf bindings for the [EVE Device API v2](https://github.com/lf-edge/ev
 auto-generated at build time from `.proto` definitions using
 [prost](https://github.com/tokio-rs/prost).
 
-The crate contains the generated message structs and enums, a few re-exports
-and API constants. It has no HTTP client and no business logic.
+The crate contains the generated message structs and enums, a few re-exports,
+API constants, and backend-independent traits for signing messages
+(see [Signing](#signing)). It has no HTTP client and no crypto backend.
 
 ## Modules
 
@@ -64,6 +65,36 @@ Constants:
 assert_eq!(eve_api::API_VERSION, "v2");
 assert_eq!(eve_api::API_PATH_PREFIX, "/api/v2/edgedevice");
 ```
+
+## Signing
+
+The `crypto` module codifies [OBJECT-SIGNING](../OBJECT-SIGNING.md) without
+depending on a crypto library:
+
+- `Signer` signs bytes with the device key (ECDSA P-256 over SHA-256,
+  fixed-size R‖S) and verifies a sender's signature against its DER
+  certificate.
+- `CertStore` gives the signing and device certificates and their hashes
+  (SHA-256 of the DER encoding); `OnboardCertStore` and `DeviceCertStore`
+  cover the two phases.
+- `CryptoProvider` is `Signer + CertStore`, implemented automatically.
+- `Authenticatable`, implemented for every message, wraps a message in a
+  signed `AuthContainer` and unwraps it, with or without verification.
+  Verification checks `algo`, the length of `sender_cert_hash` and the
+  signature against a sender certificate the caller already trusts (never
+  the container's own `sender_cert`). `to_auth_container_with_sender_cert` also includes the signing
+  certificate, which `register` requires. Encrypted containers are not
+  supported.
+- `CryptoError` is the shared error type; backends map their own errors into it.
+
+```rust,ignore
+use eve_api::crypto::Authenticatable;
+
+let container = msg.to_auth_container(&provider)?;   // sign
+let msg = ZRegisterMsg::from_auth_container_verified(&container, sender_cert_der, &provider)?;
+```
+
+A backend (software keys, TPM, HSM, ...) implements `Signer` and `CertStore`.
 
 ## How bindings are generated
 
@@ -125,6 +156,8 @@ make rust-check      # clippy (all targets) + fmt check + docs, warnings are err
 | `prost` | Protobuf runtime (derive `Message`) |
 | `prost-types` | Well-known protobuf types |
 | `bytes` | Zero-copy `Bytes` for binary fields |
+| `thiserror` | `CryptoError` |
+| `base64` | PEM encoding of certificates, `sender_cert` |
 | `prost-build` | Build-time proto compilation |
 
 ## License

@@ -10,6 +10,10 @@
 //! from every `.proto` file under `proto/` in this repository, so they always
 //! match the Go and Python bindings built from the same commit.
 //!
+//! The [`crypto`] module adds backend-independent traits for the
+//! [OBJECT-SIGNING](https://github.com/lf-edge/eve-api/blob/main/OBJECT-SIGNING.md)
+//! protocol: signing and verifying `AuthContainer` envelopes around any message.
+//!
 //! ## Modules
 //!
 //! Each module corresponds to a protobuf package from the EVE API:
@@ -51,6 +55,10 @@
 //! let decoded = ZRegisterMsg::decode(encoded.as_slice()).unwrap();
 //! assert_eq!(decoded.serial, "DEVICE-001");
 //! ```
+
+// ── crypto ─────────────────────────────────────────────────────────────
+// Traits for the OBJECT-SIGNING protocol; documented in crypto/mod.rs.
+pub mod crypto;
 
 // Each module below includes the code prost generates for one proto package.
 // `#[allow(clippy::all, rustdoc::all)]` keeps clippy and rustdoc lints on
@@ -182,6 +190,7 @@ pub mod nestedappinstancemetrics {
 pub use auth::{AuthBody, AuthContainer};
 pub use common::{CipherBlock, CipherContext, HashAlgorithm};
 pub use config::EdgeDevConfig;
+pub use crypto::CryptoError;
 pub use register::ZRegisterMsg;
 
 /// The `bytes` crate the generated types use for `bytes` fields.
