@@ -1,0 +1,3 @@
+[codespell]
+# NotIn is a rule name in rust/third_party/protoc-gen-validate/validate/validate.proto.
+ignore-words-list = notin
