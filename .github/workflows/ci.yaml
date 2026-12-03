@@ -27,7 +27,7 @@ jobs:
               uses: devcontainers/ci@v0.3
               with:
                   # Change this to be your CI task/script
-                  runCmd: make proto-local proto-validate-go-local
+                  runCmd: make proto-local proto-validate-go-local rust-check rust-test
             - name: check no uncommitted files
               run: |
                   echo "changed and uncommitted files, excluding versions"
