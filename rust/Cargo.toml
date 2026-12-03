@@ -1,0 +1,21 @@
+[package]
+name = "eve-api"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Rust protobuf bindings for the EVE Device API"
+repository = "https://github.com/lf-edge/eve-api"
+license = "Apache-2.0"
+# Built from ../proto, so it works only as a git or path dependency.
+publish = false
+keywords = ["eve", "api", "protobuf", "iot", "edge"]
+categories = ["api-bindings"]
+
+[dependencies]
+prost = "0.13"
+prost-types = "0.13"
+bytes = "1"
+
+[build-dependencies]
+# cleanup-markdown keeps indented proto comments from becoming doctests.
+prost-build = { version = "0.13", features = ["cleanup-markdown"] }
