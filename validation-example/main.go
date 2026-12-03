@@ -1,9 +1,11 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
+	"buf.build/go/protovalidate"
 	"github.com/lf-edge/eve-api/go/register"
 )
 
@@ -78,15 +80,17 @@ func main() {
 		fmt.Printf("%d. %s:\n", i+1, testCase.Name)
 		fmt.Printf("\tDescription: %s\n", testCase.Description)
 
-		err := testCase.Message.Validate()
+		err := protovalidate.Validate(testCase.Message)
 		if err != nil {
 			fmt.Printf("\tValidation failed: %v\n", err)
-			if validationErr, ok := err.(register.ZRegisterMsgValidationError); ok {
-				fmt.Printf("\tError details:\n")
-				fmt.Printf("\t\tField: %s\n", validationErr.Field())
-				fmt.Printf("\t\tReason: %s\n", validationErr.Reason())
-				fmt.Printf("\t\tError Name: %s\n", validationErr.ErrorName())
-				fmt.Printf("\t\tFull Error: %s\n", validationErr.Error())
+			var validationErr *protovalidate.ValidationError
+			if errors.As(err, &validationErr) {
+				fmt.Printf("\tViolations:\n")
+				for _, violation := range validationErr.Violations {
+					fmt.Printf("\t\tField: %s\n", protovalidate.FieldPathString(violation.Proto.GetField()))
+					fmt.Printf("\t\tRule: %s\n", violation.Proto.GetRuleId())
+					fmt.Printf("\t\tMessage: %s\n", violation.Proto.GetMessage())
+				}
 			}
 		} else {
 			fmt.Printf("\tValidation passed\n")
