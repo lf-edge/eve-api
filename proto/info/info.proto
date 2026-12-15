@@ -1158,6 +1158,42 @@ enum ZInfoClusterNodeQuorum {
   Z_INFO_CLUSTER_NODE_QUORUM_LOST = 2;
 }
 
+// ZInfoClusterTransitionState is where a device is in moving into or out of an
+// edge node cluster, as the device itself sees it. It covers the time a
+// device is neither a plain single node nor a settled cluster member, which
+// can last many minutes and, for a leave, ends with a reboot of the device.
+enum ZInfoClusterTransitionState {
+  Z_INFO_CLUSTER_TRANSITION_STATE_UNSPECIFIED = 0;
+  // No transition in progress.
+  Z_INFO_CLUSTER_TRANSITION_STATE_NONE = 1;
+  // The device is switching from single node to cluster mode, in place and
+  // without a reboot. Ends when the node has joined the cluster and is ready.
+  Z_INFO_CLUSTER_TRANSITION_STATE_JOINING = 2;
+  // The cluster configuration was removed from the device, which is leaving
+  // the cluster: it is still in cluster mode, then cleans up, reboots into
+  // single node mode and resets its state to that of a new single node. Ends
+  // when the device is back as a single node, after reporting the boot reason
+  // BootReasonKubeTransition. transition_step says where it is.
+  Z_INFO_CLUSTER_TRANSITION_STATE_LEAVING = 3;
+}
+
+// ZInfoClusterTransitionFailure is why a cluster transition is not making
+// progress, when the device knows. The device detects a stall by lack of
+// progress rather than by elapsed time, so a slow device is not reported as
+// failing.
+enum ZInfoClusterTransitionFailure {
+  Z_INFO_CLUSTER_TRANSITION_FAILURE_NONE = 0;
+  // The transition made no progress within the device's stall limit and the
+  // device reboots to retry. See transition_attempt and
+  // transition_max_attempts.
+  Z_INFO_CLUSTER_TRANSITION_FAILURE_STALLED = 1;
+  // All retries are used. The device stopped trying and stays as it is until
+  // the cluster configuration changes.
+  Z_INFO_CLUSTER_TRANSITION_FAILURE_GAVE_UP = 2;
+  // The cluster configuration was withdrawn while the transition was running.
+  Z_INFO_CLUSTER_TRANSITION_FAILURE_CONFIG_WITHDRAWN = 3;
+}
+
 // ZInfoClusterNode is one cluster member's view of its own connection to the
 // cluster. Unlike ZInfoKubeCluster, which only the elected cluster-info
 // reporter can produce and which needs a working cluster control plane to
@@ -1168,13 +1204,21 @@ enum ZInfoClusterNodeQuorum {
 // a majority of the datastore voters. In a 2-node HA cluster that is the death
 // of the node hosting the witness, or the two nodes losing sight of each other.
 //
-// Sent whenever node_status or quorum changes, and once after the device
-// starts.
+// The message also reports the device's own transition into or out of a
+// cluster (the transition_* fields). That part is sent by every device that is,
+// is becoming, or has just ceased to be a member, including a device that has
+// no cluster configuration any more because it is leaving, and a device that
+// never received one.
+//
+// Sent whenever node_status, quorum or any transition_* field changes, and
+// once after the device starts.
 message ZInfoClusterNode {
   ZInfoClusterNodeStatus node_status = 1;
 
   // Cluster UUID which will match config.EdgeNodeCluster.cluster_id passed
-  // in to the node by the controller.
+  // in to the node by the controller. While transition_state is LEAVING it is
+  // the cluster being left, although the device no longer has that
+  // configuration.
   string cluster_id = 2;
 
   ZInfoClusterNodeQuorum quorum = 3;
@@ -1182,6 +1226,12 @@ message ZInfoClusterNode {
   // Why the node considers the cluster unreachable, when it does, such as
   // the failure of the probe that found quorum lost. error.timestamp is the
   // time that failure was first seen, so for LOST it is when quorum was lost.
+  //
+  // While transition_state is JOINING or LEAVING the quorum is not reported,
+  // and error is instead the detail of transition_failure, for example the
+  // retry count; error.timestamp is then when that failure was first seen. It
+  // is unset when transition_failure is NONE. transition_failure tells which
+  // of the two an error is.
   ErrorInfo error = 4;
 
   // When quorum last changed to its current value, as observed by the node:
@@ -1193,6 +1243,36 @@ message ZInfoClusterNode {
   // to this one; this time stays correct when delivery was delayed, for
   // instance by a loss of connectivity to the controller.
   google.protobuf.Timestamp quorum_change_time = 5;
+
+  // The device's own move into or out of the cluster, as the device sees it.
+  // Unlike node_status and quorum, which need the cluster to be reachable and
+  // Kubernetes to know the node, this is known to the device alone and is
+  // reported while it is joining and while it is leaving. node_status,
+  // quorum and quorum_change_time are not set in those phases, as the
+  // cluster is not yet, or no longer, one the node has a quorum of. Set to
+  // NONE when a transition ends and for a device that never received a
+  // cluster configuration, which therefore has nothing to clean up; the
+  // controller can then clear a leaving state without waiting for a reboot.
+  ZInfoClusterTransitionState transition_state = 6;
+
+  // When the current transition began, as observed by the device. Kept across
+  // the reboots a transition may cause. Unset when transition_state is NONE
+  // or UNSPECIFIED.
+  google.protobuf.Timestamp transition_start_time = 7;
+
+  // What the device is doing right now, for display and support only. Values
+  // are not a stable contract and may change between EVE releases: do not
+  // branch on them.
+  string transition_step = 8;
+
+  // Why the transition is not making progress, when the device knows. The
+  // detail is in error.
+  ZInfoClusterTransitionFailure transition_failure = 9;
+
+  // Retry progress for STALLED and GAVE_UP: the 1-based attempt out of
+  // transition_max_attempts. Zero when not applicable.
+  uint32 transition_attempt = 10;
+  uint32 transition_max_attempts = 11;
 }
 
 // AppCPUAssignment is the host CPUs a workload of the CPU_POLICY_DEDICATED or
