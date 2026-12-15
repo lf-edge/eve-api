@@ -1912,6 +1912,132 @@ func (ZInfoClusterNodeQuorum) EnumDescriptor() ([]byte, []int) {
 	return file_info_info_proto_rawDescGZIP(), []int{28}
 }
 
+// ZInfoClusterTransitionState is where a device is in moving into or out of an
+// edge node cluster, as the device itself sees it. It covers the time a
+// device is neither a plain single node nor a settled cluster member, which
+// can last many minutes and, for a leave, ends with a reboot of the device.
+type ZInfoClusterTransitionState int32
+
+const (
+	ZInfoClusterTransitionState_Z_INFO_CLUSTER_TRANSITION_STATE_UNSPECIFIED ZInfoClusterTransitionState = 0
+	// No transition in progress.
+	ZInfoClusterTransitionState_Z_INFO_CLUSTER_TRANSITION_STATE_NONE ZInfoClusterTransitionState = 1
+	// The device is switching from single node to cluster mode, in place and
+	// without a reboot. Ends when the node has joined the cluster and is ready.
+	ZInfoClusterTransitionState_Z_INFO_CLUSTER_TRANSITION_STATE_JOINING ZInfoClusterTransitionState = 2
+	// The cluster configuration was removed from the device, which is leaving
+	// the cluster: it is still in cluster mode, then cleans up, reboots into
+	// single node mode and resets its state to that of a new single node. Ends
+	// when the device is back as a single node, after reporting the boot reason
+	// BootReasonKubeTransition. transition_step says where it is.
+	ZInfoClusterTransitionState_Z_INFO_CLUSTER_TRANSITION_STATE_LEAVING ZInfoClusterTransitionState = 3
+)
+
+// Enum value maps for ZInfoClusterTransitionState.
+var (
+	ZInfoClusterTransitionState_name = map[int32]string{
+		0: "Z_INFO_CLUSTER_TRANSITION_STATE_UNSPECIFIED",
+		1: "Z_INFO_CLUSTER_TRANSITION_STATE_NONE",
+		2: "Z_INFO_CLUSTER_TRANSITION_STATE_JOINING",
+		3: "Z_INFO_CLUSTER_TRANSITION_STATE_LEAVING",
+	}
+	ZInfoClusterTransitionState_value = map[string]int32{
+		"Z_INFO_CLUSTER_TRANSITION_STATE_UNSPECIFIED": 0,
+		"Z_INFO_CLUSTER_TRANSITION_STATE_NONE":        1,
+		"Z_INFO_CLUSTER_TRANSITION_STATE_JOINING":     2,
+		"Z_INFO_CLUSTER_TRANSITION_STATE_LEAVING":     3,
+	}
+)
+
+func (x ZInfoClusterTransitionState) Enum() *ZInfoClusterTransitionState {
+	p := new(ZInfoClusterTransitionState)
+	*p = x
+	return p
+}
+
+func (x ZInfoClusterTransitionState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ZInfoClusterTransitionState) Descriptor() protoreflect.EnumDescriptor {
+	return file_info_info_proto_enumTypes[29].Descriptor()
+}
+
+func (ZInfoClusterTransitionState) Type() protoreflect.EnumType {
+	return &file_info_info_proto_enumTypes[29]
+}
+
+func (x ZInfoClusterTransitionState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ZInfoClusterTransitionState.Descriptor instead.
+func (ZInfoClusterTransitionState) EnumDescriptor() ([]byte, []int) {
+	return file_info_info_proto_rawDescGZIP(), []int{29}
+}
+
+// ZInfoClusterTransitionFailure is why a cluster transition is not making
+// progress, when the device knows. The device detects a stall by lack of
+// progress rather than by elapsed time, so a slow device is not reported as
+// failing.
+type ZInfoClusterTransitionFailure int32
+
+const (
+	ZInfoClusterTransitionFailure_Z_INFO_CLUSTER_TRANSITION_FAILURE_NONE ZInfoClusterTransitionFailure = 0
+	// The transition made no progress within the device's stall limit and the
+	// device reboots to retry. See transition_attempt and
+	// transition_max_attempts.
+	ZInfoClusterTransitionFailure_Z_INFO_CLUSTER_TRANSITION_FAILURE_STALLED ZInfoClusterTransitionFailure = 1
+	// All retries are used. The device stopped trying and stays as it is until
+	// the cluster configuration changes.
+	ZInfoClusterTransitionFailure_Z_INFO_CLUSTER_TRANSITION_FAILURE_GAVE_UP ZInfoClusterTransitionFailure = 2
+	// The cluster configuration was withdrawn while the transition was running.
+	ZInfoClusterTransitionFailure_Z_INFO_CLUSTER_TRANSITION_FAILURE_CONFIG_WITHDRAWN ZInfoClusterTransitionFailure = 3
+)
+
+// Enum value maps for ZInfoClusterTransitionFailure.
+var (
+	ZInfoClusterTransitionFailure_name = map[int32]string{
+		0: "Z_INFO_CLUSTER_TRANSITION_FAILURE_NONE",
+		1: "Z_INFO_CLUSTER_TRANSITION_FAILURE_STALLED",
+		2: "Z_INFO_CLUSTER_TRANSITION_FAILURE_GAVE_UP",
+		3: "Z_INFO_CLUSTER_TRANSITION_FAILURE_CONFIG_WITHDRAWN",
+	}
+	ZInfoClusterTransitionFailure_value = map[string]int32{
+		"Z_INFO_CLUSTER_TRANSITION_FAILURE_NONE":             0,
+		"Z_INFO_CLUSTER_TRANSITION_FAILURE_STALLED":          1,
+		"Z_INFO_CLUSTER_TRANSITION_FAILURE_GAVE_UP":          2,
+		"Z_INFO_CLUSTER_TRANSITION_FAILURE_CONFIG_WITHDRAWN": 3,
+	}
+)
+
+func (x ZInfoClusterTransitionFailure) Enum() *ZInfoClusterTransitionFailure {
+	p := new(ZInfoClusterTransitionFailure)
+	*p = x
+	return p
+}
+
+func (x ZInfoClusterTransitionFailure) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ZInfoClusterTransitionFailure) Descriptor() protoreflect.EnumDescriptor {
+	return file_info_info_proto_enumTypes[30].Descriptor()
+}
+
+func (ZInfoClusterTransitionFailure) Type() protoreflect.EnumType {
+	return &file_info_info_proto_enumTypes[30]
+}
+
+func (x ZInfoClusterTransitionFailure) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ZInfoClusterTransitionFailure.Descriptor instead.
+func (ZInfoClusterTransitionFailure) EnumDescriptor() ([]byte, []int) {
+	return file_info_info_proto_rawDescGZIP(), []int{30}
+}
+
 // CPUPlacementStatus is where a workload stands with its CPU request, so a
 // controller can act on it without parsing ZInfoApp.appErr. WAITING,
 // REPACK_ADVISED and FAILED come with an appErr entry that describes them
@@ -1969,11 +2095,11 @@ func (x CPUPlacementStatus) String() string {
 }
 
 func (CPUPlacementStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_info_info_proto_enumTypes[29].Descriptor()
+	return file_info_info_proto_enumTypes[31].Descriptor()
 }
 
 func (CPUPlacementStatus) Type() protoreflect.EnumType {
-	return &file_info_info_proto_enumTypes[29]
+	return &file_info_info_proto_enumTypes[31]
 }
 
 func (x CPUPlacementStatus) Number() protoreflect.EnumNumber {
@@ -1982,7 +2108,7 @@ func (x CPUPlacementStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CPUPlacementStatus.Descriptor instead.
 func (CPUPlacementStatus) EnumDescriptor() ([]byte, []int) {
-	return file_info_info_proto_rawDescGZIP(), []int{29}
+	return file_info_info_proto_rawDescGZIP(), []int{31}
 }
 
 // CPUPlacementError is why the device refused a workload's CPU request
@@ -2046,11 +2172,11 @@ func (x CPUPlacementError) String() string {
 }
 
 func (CPUPlacementError) Descriptor() protoreflect.EnumDescriptor {
-	return file_info_info_proto_enumTypes[30].Descriptor()
+	return file_info_info_proto_enumTypes[32].Descriptor()
 }
 
 func (CPUPlacementError) Type() protoreflect.EnumType {
-	return &file_info_info_proto_enumTypes[30]
+	return &file_info_info_proto_enumTypes[32]
 }
 
 func (x CPUPlacementError) Number() protoreflect.EnumNumber {
@@ -2059,7 +2185,7 @@ func (x CPUPlacementError) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CPUPlacementError.Descriptor instead.
 func (CPUPlacementError) EnumDescriptor() ([]byte, []int) {
-	return file_info_info_proto_rawDescGZIP(), []int{30}
+	return file_info_info_proto_rawDescGZIP(), []int{32}
 }
 
 // ipSec state information
@@ -2108,11 +2234,11 @@ func (x ZInfoVpnState) String() string {
 }
 
 func (ZInfoVpnState) Descriptor() protoreflect.EnumDescriptor {
-	return file_info_info_proto_enumTypes[31].Descriptor()
+	return file_info_info_proto_enumTypes[33].Descriptor()
 }
 
 func (ZInfoVpnState) Type() protoreflect.EnumType {
-	return &file_info_info_proto_enumTypes[31]
+	return &file_info_info_proto_enumTypes[33]
 }
 
 func (x ZInfoVpnState) Number() protoreflect.EnumNumber {
@@ -2121,7 +2247,7 @@ func (x ZInfoVpnState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ZInfoVpnState.Descriptor instead.
 func (ZInfoVpnState) EnumDescriptor() ([]byte, []int) {
-	return file_info_info_proto_rawDescGZIP(), []int{31}
+	return file_info_info_proto_rawDescGZIP(), []int{33}
 }
 
 type ZNetworkInstanceState int32
@@ -2162,11 +2288,11 @@ func (x ZNetworkInstanceState) String() string {
 }
 
 func (ZNetworkInstanceState) Descriptor() protoreflect.EnumDescriptor {
-	return file_info_info_proto_enumTypes[32].Descriptor()
+	return file_info_info_proto_enumTypes[34].Descriptor()
 }
 
 func (ZNetworkInstanceState) Type() protoreflect.EnumType {
-	return &file_info_info_proto_enumTypes[32]
+	return &file_info_info_proto_enumTypes[34]
 }
 
 func (x ZNetworkInstanceState) Number() protoreflect.EnumNumber {
@@ -2175,7 +2301,7 @@ func (x ZNetworkInstanceState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ZNetworkInstanceState.Descriptor instead.
 func (ZNetworkInstanceState) EnumDescriptor() ([]byte, []int) {
-	return file_info_info_proto_rawDescGZIP(), []int{32}
+	return file_info_info_proto_rawDescGZIP(), []int{34}
 }
 
 // LocReliability - reliability of location information.
@@ -2218,11 +2344,11 @@ func (x LocReliability) String() string {
 }
 
 func (LocReliability) Descriptor() protoreflect.EnumDescriptor {
-	return file_info_info_proto_enumTypes[33].Descriptor()
+	return file_info_info_proto_enumTypes[35].Descriptor()
 }
 
 func (LocReliability) Type() protoreflect.EnumType {
-	return &file_info_info_proto_enumTypes[33]
+	return &file_info_info_proto_enumTypes[35]
 }
 
 func (x LocReliability) Number() protoreflect.EnumNumber {
@@ -2231,7 +2357,7 @@ func (x LocReliability) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LocReliability.Descriptor instead.
 func (LocReliability) EnumDescriptor() ([]byte, []int) {
-	return file_info_info_proto_rawDescGZIP(), []int{33}
+	return file_info_info_proto_rawDescGZIP(), []int{35}
 }
 
 type SmartAttr struct {
@@ -6656,8 +6782,14 @@ func (x *ZInfoSnapshot) GetSnapErr() *ErrorInfo {
 // a majority of the datastore voters. In a 2-node HA cluster that is the death
 // of the node hosting the witness, or the two nodes losing sight of each other.
 //
-// Sent whenever node_status or quorum changes, and once after the device
-// starts.
+// The message also reports the device's own transition into or out of a
+// cluster (the transition_* fields). That part is sent by every device that is,
+// is becoming, or has just ceased to be a member, including a device that has
+// no cluster configuration any more because it is leaving, and a device that
+// never received one.
+//
+// Sent whenever node_status, quorum or any transition_* field changes, and
+// once after the device starts.
 type ZInfoClusterNode struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache
@@ -6665,12 +6797,20 @@ type ZInfoClusterNode struct {
 
 	NodeStatus ZInfoClusterNodeStatus `protobuf:"varint,1,opt,name=node_status,json=nodeStatus,proto3,enum=org.lfedge.eve.info.ZInfoClusterNodeStatus" json:"node_status,omitempty"`
 	// Cluster UUID which will match config.EdgeNodeCluster.cluster_id passed
-	// in to the node by the controller.
+	// in to the node by the controller. While transition_state is LEAVING it is
+	// the cluster being left, although the device no longer has that
+	// configuration.
 	ClusterId string                 `protobuf:"bytes,2,opt,name=cluster_id,json=clusterId,proto3" json:"cluster_id,omitempty"`
 	Quorum    ZInfoClusterNodeQuorum `protobuf:"varint,3,opt,name=quorum,proto3,enum=org.lfedge.eve.info.ZInfoClusterNodeQuorum" json:"quorum,omitempty"`
 	// Why the node considers the cluster unreachable, when it does, such as
 	// the failure of the probe that found quorum lost. error.timestamp is the
 	// time that failure was first seen, so for LOST it is when quorum was lost.
+	//
+	// While transition_state is JOINING or LEAVING the quorum is not reported,
+	// and error is instead the detail of transition_failure, for example the
+	// retry count; error.timestamp is then when that failure was first seen. It
+	// is unset when transition_failure is NONE. transition_failure tells which
+	// of the two an error is.
 	Error *ErrorInfo `protobuf:"bytes,4,opt,name=error,proto3" json:"error,omitempty"`
 	// When quorum last changed to its current value, as observed by the node:
 	// for LOST when it was lost, for ESTABLISHED when it was regained. It is
@@ -6681,6 +6821,31 @@ type ZInfoClusterNode struct {
 	// to this one; this time stays correct when delivery was delayed, for
 	// instance by a loss of connectivity to the controller.
 	QuorumChangeTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=quorum_change_time,json=quorumChangeTime,proto3" json:"quorum_change_time,omitempty"`
+	// The device's own move into or out of the cluster, as the device sees it.
+	// Unlike node_status and quorum, which need the cluster to be reachable and
+	// Kubernetes to know the node, this is known to the device alone and is
+	// reported while it is joining and while it is leaving. node_status,
+	// quorum and quorum_change_time are not set in those phases, as the
+	// cluster is not yet, or no longer, one the node has a quorum of. Set to
+	// NONE when a transition ends and for a device that never received a
+	// cluster configuration, which therefore has nothing to clean up; the
+	// controller can then clear a leaving state without waiting for a reboot.
+	TransitionState ZInfoClusterTransitionState `protobuf:"varint,6,opt,name=transition_state,json=transitionState,proto3,enum=org.lfedge.eve.info.ZInfoClusterTransitionState" json:"transition_state,omitempty"`
+	// When the current transition began, as observed by the device. Kept across
+	// the reboots a transition may cause. Unset when transition_state is NONE
+	// or UNSPECIFIED.
+	TransitionStartTime *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=transition_start_time,json=transitionStartTime,proto3" json:"transition_start_time,omitempty"`
+	// What the device is doing right now, for display and support only. Values
+	// are not a stable contract and may change between EVE releases: do not
+	// branch on them.
+	TransitionStep string `protobuf:"bytes,8,opt,name=transition_step,json=transitionStep,proto3" json:"transition_step,omitempty"`
+	// Why the transition is not making progress, when the device knows. The
+	// detail is in error.
+	TransitionFailure ZInfoClusterTransitionFailure `protobuf:"varint,9,opt,name=transition_failure,json=transitionFailure,proto3,enum=org.lfedge.eve.info.ZInfoClusterTransitionFailure" json:"transition_failure,omitempty"`
+	// Retry progress for STALLED and GAVE_UP: the 1-based attempt out of
+	// transition_max_attempts. Zero when not applicable.
+	TransitionAttempt     uint32 `protobuf:"varint,10,opt,name=transition_attempt,json=transitionAttempt,proto3" json:"transition_attempt,omitempty"`
+	TransitionMaxAttempts uint32 `protobuf:"varint,11,opt,name=transition_max_attempts,json=transitionMaxAttempts,proto3" json:"transition_max_attempts,omitempty"`
 }
 
 func (x *ZInfoClusterNode) Reset() {
@@ -6748,6 +6913,48 @@ func (x *ZInfoClusterNode) GetQuorumChangeTime() *timestamppb.Timestamp {
 		return x.QuorumChangeTime
 	}
 	return nil
+}
+
+func (x *ZInfoClusterNode) GetTransitionState() ZInfoClusterTransitionState {
+	if x != nil {
+		return x.TransitionState
+	}
+	return ZInfoClusterTransitionState_Z_INFO_CLUSTER_TRANSITION_STATE_UNSPECIFIED
+}
+
+func (x *ZInfoClusterNode) GetTransitionStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.TransitionStartTime
+	}
+	return nil
+}
+
+func (x *ZInfoClusterNode) GetTransitionStep() string {
+	if x != nil {
+		return x.TransitionStep
+	}
+	return ""
+}
+
+func (x *ZInfoClusterNode) GetTransitionFailure() ZInfoClusterTransitionFailure {
+	if x != nil {
+		return x.TransitionFailure
+	}
+	return ZInfoClusterTransitionFailure_Z_INFO_CLUSTER_TRANSITION_FAILURE_NONE
+}
+
+func (x *ZInfoClusterNode) GetTransitionAttempt() uint32 {
+	if x != nil {
+		return x.TransitionAttempt
+	}
+	return 0
+}
+
+func (x *ZInfoClusterNode) GetTransitionMaxAttempts() uint32 {
+	if x != nil {
+		return x.TransitionMaxAttempts
+	}
+	return 0
 }
 
 // AppCPUAssignment is the host CPUs a workload of the CPU_POLICY_DEDICATED or
@@ -10206,7 +10413,7 @@ var file_info_info_proto_rawDesc = []byte{
 	0x61, 0x70, 0x5f, 0x65, 0x72, 0x72, 0x18, 0x06, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1e, 0x2e, 0x6f,
 	0x72, 0x67, 0x2e, 0x6c, 0x66, 0x65, 0x64, 0x67, 0x65, 0x2e, 0x65, 0x76, 0x65, 0x2e, 0x69, 0x6e,
 	0x66, 0x6f, 0x2e, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x49, 0x6e, 0x66, 0x6f, 0x52, 0x07, 0x73, 0x6e,
-	0x61, 0x70, 0x45, 0x72, 0x72, 0x22, 0xc4, 0x02, 0x0a, 0x10, 0x5a, 0x49, 0x6e, 0x66, 0x6f, 0x43,
+	0x61, 0x70, 0x45, 0x72, 0x72, 0x22, 0xe4, 0x05, 0x0a, 0x10, 0x5a, 0x49, 0x6e, 0x66, 0x6f, 0x43,
 	0x6c, 0x75, 0x73, 0x74, 0x65, 0x72, 0x4e, 0x6f, 0x64, 0x65, 0x12, 0x4c, 0x0a, 0x0b, 0x6e, 0x6f,
 	0x64, 0x65, 0x5f, 0x73, 0x74, 0x61, 0x74, 0x75, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0e, 0x32,
 	0x2b, 0x2e, 0x6f, 0x72, 0x67, 0x2e, 0x6c, 0x66, 0x65, 0x64, 0x67, 0x65, 0x2e, 0x65, 0x76, 0x65,
@@ -10226,7 +10433,33 @@ var file_info_info_proto_rawDesc = []byte{
 	0x6e, 0x67, 0x65, 0x5f, 0x74, 0x69, 0x6d, 0x65, 0x18, 0x05, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a,
 	0x2e, 0x67, 0x6f, 0x6f, 0x67, 0x6c, 0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66,
 	0x2e, 0x54, 0x69, 0x6d, 0x65, 0x73, 0x74, 0x61, 0x6d, 0x70, 0x52, 0x10, 0x71, 0x75, 0x6f, 0x72,
-	0x75, 0x6d, 0x43, 0x68, 0x61, 0x6e, 0x67, 0x65, 0x54, 0x69, 0x6d, 0x65, 0x22, 0x6f, 0x0a, 0x10,
+	0x75, 0x6d, 0x43, 0x68, 0x61, 0x6e, 0x67, 0x65, 0x54, 0x69, 0x6d, 0x65, 0x12, 0x5b, 0x0a, 0x10,
+	0x74, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x5f, 0x73, 0x74, 0x61, 0x74, 0x65,
+	0x18, 0x06, 0x20, 0x01, 0x28, 0x0e, 0x32, 0x30, 0x2e, 0x6f, 0x72, 0x67, 0x2e, 0x6c, 0x66, 0x65,
+	0x64, 0x67, 0x65, 0x2e, 0x65, 0x76, 0x65, 0x2e, 0x69, 0x6e, 0x66, 0x6f, 0x2e, 0x5a, 0x49, 0x6e,
+	0x66, 0x6f, 0x43, 0x6c, 0x75, 0x73, 0x74, 0x65, 0x72, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74,
+	0x69, 0x6f, 0x6e, 0x53, 0x74, 0x61, 0x74, 0x65, 0x52, 0x0f, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x69,
+	0x74, 0x69, 0x6f, 0x6e, 0x53, 0x74, 0x61, 0x74, 0x65, 0x12, 0x4e, 0x0a, 0x15, 0x74, 0x72, 0x61,
+	0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x5f, 0x73, 0x74, 0x61, 0x72, 0x74, 0x5f, 0x74, 0x69,
+	0x6d, 0x65, 0x18, 0x07, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x67, 0x6f, 0x6f, 0x67, 0x6c,
+	0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x54, 0x69, 0x6d, 0x65, 0x73,
+	0x74, 0x61, 0x6d, 0x70, 0x52, 0x13, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e,
+	0x53, 0x74, 0x61, 0x72, 0x74, 0x54, 0x69, 0x6d, 0x65, 0x12, 0x27, 0x0a, 0x0f, 0x74, 0x72, 0x61,
+	0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x5f, 0x73, 0x74, 0x65, 0x70, 0x18, 0x08, 0x20, 0x01,
+	0x28, 0x09, 0x52, 0x0e, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x53, 0x74,
+	0x65, 0x70, 0x12, 0x61, 0x0a, 0x12, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e,
+	0x5f, 0x66, 0x61, 0x69, 0x6c, 0x75, 0x72, 0x65, 0x18, 0x09, 0x20, 0x01, 0x28, 0x0e, 0x32, 0x32,
+	0x2e, 0x6f, 0x72, 0x67, 0x2e, 0x6c, 0x66, 0x65, 0x64, 0x67, 0x65, 0x2e, 0x65, 0x76, 0x65, 0x2e,
+	0x69, 0x6e, 0x66, 0x6f, 0x2e, 0x5a, 0x49, 0x6e, 0x66, 0x6f, 0x43, 0x6c, 0x75, 0x73, 0x74, 0x65,
+	0x72, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x46, 0x61, 0x69, 0x6c, 0x75,
+	0x72, 0x65, 0x52, 0x11, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x46, 0x61,
+	0x69, 0x6c, 0x75, 0x72, 0x65, 0x12, 0x2d, 0x0a, 0x12, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74,
+	0x69, 0x6f, 0x6e, 0x5f, 0x61, 0x74, 0x74, 0x65, 0x6d, 0x70, 0x74, 0x18, 0x0a, 0x20, 0x01, 0x28,
+	0x0d, 0x52, 0x11, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x41, 0x74, 0x74,
+	0x65, 0x6d, 0x70, 0x74, 0x12, 0x36, 0x0a, 0x17, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69,
+	0x6f, 0x6e, 0x5f, 0x6d, 0x61, 0x78, 0x5f, 0x61, 0x74, 0x74, 0x65, 0x6d, 0x70, 0x74, 0x73, 0x18,
+	0x0b, 0x20, 0x01, 0x28, 0x0d, 0x52, 0x15, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f,
+	0x6e, 0x4d, 0x61, 0x78, 0x41, 0x74, 0x74, 0x65, 0x6d, 0x70, 0x74, 0x73, 0x22, 0x6f, 0x0a, 0x10,
 	0x41, 0x70, 0x70, 0x43, 0x50, 0x55, 0x41, 0x73, 0x73, 0x69, 0x67, 0x6e, 0x6d, 0x65, 0x6e, 0x74,
 	0x12, 0x17, 0x0a, 0x07, 0x63, 0x70, 0x75, 0x5f, 0x69, 0x64, 0x73, 0x18, 0x01, 0x20, 0x03, 0x28,
 	0x0d, 0x52, 0x06, 0x63, 0x70, 0x75, 0x49, 0x64, 0x73, 0x12, 0x24, 0x0a, 0x0e, 0x70, 0x61, 0x72,
@@ -11136,70 +11369,98 @@ var file_info_info_proto_rawDesc = []byte{
 	0x4d, 0x5f, 0x45, 0x53, 0x54, 0x41, 0x42, 0x4c, 0x49, 0x53, 0x48, 0x45, 0x44, 0x10, 0x01, 0x12,
 	0x23, 0x0a, 0x1f, 0x5a, 0x5f, 0x49, 0x4e, 0x46, 0x4f, 0x5f, 0x43, 0x4c, 0x55, 0x53, 0x54, 0x45,
 	0x52, 0x5f, 0x4e, 0x4f, 0x44, 0x45, 0x5f, 0x51, 0x55, 0x4f, 0x52, 0x55, 0x4d, 0x5f, 0x4c, 0x4f,
-	0x53, 0x54, 0x10, 0x02, 0x2a, 0xc7, 0x01, 0x0a, 0x12, 0x43, 0x50, 0x55, 0x50, 0x6c, 0x61, 0x63,
-	0x65, 0x6d, 0x65, 0x6e, 0x74, 0x53, 0x74, 0x61, 0x74, 0x75, 0x73, 0x12, 0x24, 0x0a, 0x20, 0x43,
+	0x53, 0x54, 0x10, 0x02, 0x2a, 0xd2, 0x01, 0x0a, 0x1b, 0x5a, 0x49, 0x6e, 0x66, 0x6f, 0x43, 0x6c,
+	0x75, 0x73, 0x74, 0x65, 0x72, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x53,
+	0x74, 0x61, 0x74, 0x65, 0x12, 0x2f, 0x0a, 0x2b, 0x5a, 0x5f, 0x49, 0x4e, 0x46, 0x4f, 0x5f, 0x43,
+	0x4c, 0x55, 0x53, 0x54, 0x45, 0x52, 0x5f, 0x54, 0x52, 0x41, 0x4e, 0x53, 0x49, 0x54, 0x49, 0x4f,
+	0x4e, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x45, 0x5f, 0x55, 0x4e, 0x53, 0x50, 0x45, 0x43, 0x49, 0x46,
+	0x49, 0x45, 0x44, 0x10, 0x00, 0x12, 0x28, 0x0a, 0x24, 0x5a, 0x5f, 0x49, 0x4e, 0x46, 0x4f, 0x5f,
+	0x43, 0x4c, 0x55, 0x53, 0x54, 0x45, 0x52, 0x5f, 0x54, 0x52, 0x41, 0x4e, 0x53, 0x49, 0x54, 0x49,
+	0x4f, 0x4e, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x45, 0x5f, 0x4e, 0x4f, 0x4e, 0x45, 0x10, 0x01, 0x12,
+	0x2b, 0x0a, 0x27, 0x5a, 0x5f, 0x49, 0x4e, 0x46, 0x4f, 0x5f, 0x43, 0x4c, 0x55, 0x53, 0x54, 0x45,
+	0x52, 0x5f, 0x54, 0x52, 0x41, 0x4e, 0x53, 0x49, 0x54, 0x49, 0x4f, 0x4e, 0x5f, 0x53, 0x54, 0x41,
+	0x54, 0x45, 0x5f, 0x4a, 0x4f, 0x49, 0x4e, 0x49, 0x4e, 0x47, 0x10, 0x02, 0x12, 0x2b, 0x0a, 0x27,
+	0x5a, 0x5f, 0x49, 0x4e, 0x46, 0x4f, 0x5f, 0x43, 0x4c, 0x55, 0x53, 0x54, 0x45, 0x52, 0x5f, 0x54,
+	0x52, 0x41, 0x4e, 0x53, 0x49, 0x54, 0x49, 0x4f, 0x4e, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x45, 0x5f,
+	0x4c, 0x45, 0x41, 0x56, 0x49, 0x4e, 0x47, 0x10, 0x03, 0x2a, 0xe1, 0x01, 0x0a, 0x1d, 0x5a, 0x49,
+	0x6e, 0x66, 0x6f, 0x43, 0x6c, 0x75, 0x73, 0x74, 0x65, 0x72, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x69,
+	0x74, 0x69, 0x6f, 0x6e, 0x46, 0x61, 0x69, 0x6c, 0x75, 0x72, 0x65, 0x12, 0x2a, 0x0a, 0x26, 0x5a,
+	0x5f, 0x49, 0x4e, 0x46, 0x4f, 0x5f, 0x43, 0x4c, 0x55, 0x53, 0x54, 0x45, 0x52, 0x5f, 0x54, 0x52,
+	0x41, 0x4e, 0x53, 0x49, 0x54, 0x49, 0x4f, 0x4e, 0x5f, 0x46, 0x41, 0x49, 0x4c, 0x55, 0x52, 0x45,
+	0x5f, 0x4e, 0x4f, 0x4e, 0x45, 0x10, 0x00, 0x12, 0x2d, 0x0a, 0x29, 0x5a, 0x5f, 0x49, 0x4e, 0x46,
+	0x4f, 0x5f, 0x43, 0x4c, 0x55, 0x53, 0x54, 0x45, 0x52, 0x5f, 0x54, 0x52, 0x41, 0x4e, 0x53, 0x49,
+	0x54, 0x49, 0x4f, 0x4e, 0x5f, 0x46, 0x41, 0x49, 0x4c, 0x55, 0x52, 0x45, 0x5f, 0x53, 0x54, 0x41,
+	0x4c, 0x4c, 0x45, 0x44, 0x10, 0x01, 0x12, 0x2d, 0x0a, 0x29, 0x5a, 0x5f, 0x49, 0x4e, 0x46, 0x4f,
+	0x5f, 0x43, 0x4c, 0x55, 0x53, 0x54, 0x45, 0x52, 0x5f, 0x54, 0x52, 0x41, 0x4e, 0x53, 0x49, 0x54,
+	0x49, 0x4f, 0x4e, 0x5f, 0x46, 0x41, 0x49, 0x4c, 0x55, 0x52, 0x45, 0x5f, 0x47, 0x41, 0x56, 0x45,
+	0x5f, 0x55, 0x50, 0x10, 0x02, 0x12, 0x36, 0x0a, 0x32, 0x5a, 0x5f, 0x49, 0x4e, 0x46, 0x4f, 0x5f,
+	0x43, 0x4c, 0x55, 0x53, 0x54, 0x45, 0x52, 0x5f, 0x54, 0x52, 0x41, 0x4e, 0x53, 0x49, 0x54, 0x49,
+	0x4f, 0x4e, 0x5f, 0x46, 0x41, 0x49, 0x4c, 0x55, 0x52, 0x45, 0x5f, 0x43, 0x4f, 0x4e, 0x46, 0x49,
+	0x47, 0x5f, 0x57, 0x49, 0x54, 0x48, 0x44, 0x52, 0x41, 0x57, 0x4e, 0x10, 0x03, 0x2a, 0xc7, 0x01,
+	0x0a, 0x12, 0x43, 0x50, 0x55, 0x50, 0x6c, 0x61, 0x63, 0x65, 0x6d, 0x65, 0x6e, 0x74, 0x53, 0x74,
+	0x61, 0x74, 0x75, 0x73, 0x12, 0x24, 0x0a, 0x20, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43,
+	0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x55, 0x53, 0x5f, 0x55, 0x4e, 0x53,
+	0x50, 0x45, 0x43, 0x49, 0x46, 0x49, 0x45, 0x44, 0x10, 0x00, 0x12, 0x1f, 0x0a, 0x1b, 0x43, 0x50,
+	0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x53, 0x54, 0x41, 0x54,
+	0x55, 0x53, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x44, 0x10, 0x01, 0x12, 0x20, 0x0a, 0x1c, 0x43,
 	0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x53, 0x54, 0x41,
-	0x54, 0x55, 0x53, 0x5f, 0x55, 0x4e, 0x53, 0x50, 0x45, 0x43, 0x49, 0x46, 0x49, 0x45, 0x44, 0x10,
-	0x00, 0x12, 0x1f, 0x0a, 0x1b, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45,
-	0x4e, 0x54, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x55, 0x53, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x44,
-	0x10, 0x01, 0x12, 0x20, 0x0a, 0x1c, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d,
-	0x45, 0x4e, 0x54, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x55, 0x53, 0x5f, 0x57, 0x41, 0x49, 0x54, 0x49,
-	0x4e, 0x47, 0x10, 0x02, 0x12, 0x27, 0x0a, 0x23, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43,
-	0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x55, 0x53, 0x5f, 0x52, 0x45, 0x50,
-	0x41, 0x43, 0x4b, 0x5f, 0x41, 0x44, 0x56, 0x49, 0x53, 0x45, 0x44, 0x10, 0x03, 0x12, 0x1f, 0x0a,
-	0x1b, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x53,
-	0x54, 0x41, 0x54, 0x55, 0x53, 0x5f, 0x46, 0x41, 0x49, 0x4c, 0x45, 0x44, 0x10, 0x04, 0x2a, 0xab,
-	0x02, 0x0a, 0x11, 0x43, 0x50, 0x55, 0x50, 0x6c, 0x61, 0x63, 0x65, 0x6d, 0x65, 0x6e, 0x74, 0x45,
-	0x72, 0x72, 0x6f, 0x72, 0x12, 0x23, 0x0a, 0x1f, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43,
-	0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x45, 0x52, 0x52, 0x4f, 0x52, 0x5f, 0x55, 0x4e, 0x53, 0x50,
-	0x45, 0x43, 0x49, 0x46, 0x49, 0x45, 0x44, 0x10, 0x00, 0x12, 0x24, 0x0a, 0x20, 0x43, 0x50, 0x55,
-	0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x45, 0x52, 0x52, 0x4f, 0x52,
-	0x5f, 0x4e, 0x45, 0x45, 0x44, 0x53, 0x5f, 0x52, 0x45, 0x50, 0x41, 0x43, 0x4b, 0x10, 0x01, 0x12,
-	0x24, 0x0a, 0x20, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54,
-	0x5f, 0x45, 0x52, 0x52, 0x4f, 0x52, 0x5f, 0x49, 0x4e, 0x53, 0x55, 0x46, 0x46, 0x49, 0x43, 0x49,
-	0x45, 0x4e, 0x54, 0x10, 0x02, 0x12, 0x26, 0x0a, 0x22, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41,
-	0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x45, 0x52, 0x52, 0x4f, 0x52, 0x5f, 0x50, 0x4f, 0x4c,
-	0x49, 0x43, 0x59, 0x5f, 0x49, 0x4e, 0x56, 0x41, 0x4c, 0x49, 0x44, 0x10, 0x03, 0x12, 0x20, 0x0a,
-	0x1c, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x45,
-	0x52, 0x52, 0x4f, 0x52, 0x5f, 0x4f, 0x44, 0x44, 0x5f, 0x56, 0x43, 0x50, 0x55, 0x10, 0x04, 0x12,
-	0x2c, 0x0a, 0x28, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54,
-	0x5f, 0x45, 0x52, 0x52, 0x4f, 0x52, 0x5f, 0x54, 0x4f, 0x50, 0x4f, 0x4c, 0x4f, 0x47, 0x59, 0x5f,
-	0x55, 0x4e, 0x53, 0x55, 0x50, 0x50, 0x4f, 0x52, 0x54, 0x45, 0x44, 0x10, 0x05, 0x12, 0x2d, 0x0a,
-	0x29, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x45,
-	0x52, 0x52, 0x4f, 0x52, 0x5f, 0x49, 0x53, 0x4f, 0x4c, 0x41, 0x54, 0x49, 0x4f, 0x4e, 0x5f, 0x55,
-	0x4e, 0x41, 0x56, 0x41, 0x49, 0x4c, 0x41, 0x42, 0x4c, 0x45, 0x10, 0x06, 0x2a, 0x8f, 0x01, 0x0a,
-	0x0d, 0x5a, 0x49, 0x6e, 0x66, 0x6f, 0x56, 0x70, 0x6e, 0x53, 0x74, 0x61, 0x74, 0x65, 0x12, 0x0f,
-	0x0a, 0x0b, 0x56, 0x50, 0x4e, 0x5f, 0x49, 0x4e, 0x56, 0x41, 0x4c, 0x49, 0x44, 0x10, 0x00, 0x12,
-	0x0f, 0x0a, 0x0b, 0x56, 0x50, 0x4e, 0x5f, 0x49, 0x4e, 0x49, 0x54, 0x49, 0x41, 0x4c, 0x10, 0x01,
-	0x12, 0x12, 0x0a, 0x0e, 0x56, 0x50, 0x4e, 0x5f, 0x43, 0x4f, 0x4e, 0x4e, 0x45, 0x43, 0x54, 0x49,
-	0x4e, 0x47, 0x10, 0x02, 0x12, 0x13, 0x0a, 0x0f, 0x56, 0x50, 0x4e, 0x5f, 0x45, 0x53, 0x54, 0x41,
-	0x42, 0x4c, 0x49, 0x53, 0x48, 0x45, 0x44, 0x10, 0x03, 0x12, 0x11, 0x0a, 0x0d, 0x56, 0x50, 0x4e,
-	0x5f, 0x49, 0x4e, 0x53, 0x54, 0x41, 0x4c, 0x4c, 0x45, 0x44, 0x10, 0x04, 0x12, 0x0f, 0x0a, 0x0b,
-	0x56, 0x50, 0x4e, 0x5f, 0x52, 0x45, 0x4b, 0x45, 0x59, 0x45, 0x44, 0x10, 0x05, 0x12, 0x0f, 0x0a,
-	0x0b, 0x56, 0x50, 0x4e, 0x5f, 0x44, 0x45, 0x4c, 0x45, 0x54, 0x45, 0x44, 0x10, 0x0a, 0x2a, 0x85,
-	0x01, 0x0a, 0x15, 0x5a, 0x4e, 0x65, 0x74, 0x77, 0x6f, 0x72, 0x6b, 0x49, 0x6e, 0x73, 0x74, 0x61,
-	0x6e, 0x63, 0x65, 0x53, 0x74, 0x61, 0x74, 0x65, 0x12, 0x1e, 0x0a, 0x1a, 0x5a, 0x4e, 0x45, 0x54,
-	0x49, 0x4e, 0x53, 0x54, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x45, 0x5f, 0x55, 0x4e, 0x53, 0x50, 0x45,
-	0x43, 0x49, 0x46, 0x49, 0x45, 0x44, 0x10, 0x00, 0x12, 0x17, 0x0a, 0x13, 0x5a, 0x4e, 0x45, 0x54,
-	0x49, 0x4e, 0x53, 0x54, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x45, 0x5f, 0x49, 0x4e, 0x49, 0x54, 0x10,
-	0x01, 0x12, 0x19, 0x0a, 0x15, 0x5a, 0x4e, 0x45, 0x54, 0x49, 0x4e, 0x53, 0x54, 0x5f, 0x53, 0x54,
-	0x41, 0x54, 0x45, 0x5f, 0x4f, 0x4e, 0x4c, 0x49, 0x4e, 0x45, 0x10, 0x02, 0x12, 0x18, 0x0a, 0x14,
-	0x5a, 0x4e, 0x45, 0x54, 0x49, 0x4e, 0x53, 0x54, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x45, 0x5f, 0x45,
-	0x52, 0x52, 0x4f, 0x52, 0x10, 0x03, 0x2a, 0x9e, 0x01, 0x0a, 0x0e, 0x4c, 0x6f, 0x63, 0x52, 0x65,
-	0x6c, 0x69, 0x61, 0x62, 0x69, 0x6c, 0x69, 0x74, 0x79, 0x12, 0x1f, 0x0a, 0x1b, 0x4c, 0x4f, 0x43,
-	0x5f, 0x52, 0x45, 0x4c, 0x49, 0x41, 0x42, 0x49, 0x4c, 0x49, 0x54, 0x59, 0x5f, 0x55, 0x4e, 0x53,
-	0x50, 0x45, 0x43, 0x49, 0x46, 0x49, 0x45, 0x44, 0x10, 0x00, 0x12, 0x1c, 0x0a, 0x18, 0x4c, 0x4f,
-	0x43, 0x5f, 0x52, 0x45, 0x4c, 0x49, 0x41, 0x42, 0x49, 0x4c, 0x49, 0x54, 0x59, 0x5f, 0x56, 0x45,
-	0x52, 0x59, 0x5f, 0x4c, 0x4f, 0x57, 0x10, 0x01, 0x12, 0x17, 0x0a, 0x13, 0x4c, 0x4f, 0x43, 0x5f,
-	0x52, 0x45, 0x4c, 0x49, 0x41, 0x42, 0x49, 0x4c, 0x49, 0x54, 0x59, 0x5f, 0x4c, 0x4f, 0x57, 0x10,
-	0x02, 0x12, 0x1a, 0x0a, 0x16, 0x4c, 0x4f, 0x43, 0x5f, 0x52, 0x45, 0x4c, 0x49, 0x41, 0x42, 0x49,
-	0x4c, 0x49, 0x54, 0x59, 0x5f, 0x4d, 0x45, 0x44, 0x49, 0x55, 0x4d, 0x10, 0x03, 0x12, 0x18, 0x0a,
-	0x14, 0x4c, 0x4f, 0x43, 0x5f, 0x52, 0x45, 0x4c, 0x49, 0x41, 0x42, 0x49, 0x4c, 0x49, 0x54, 0x59,
-	0x5f, 0x48, 0x49, 0x47, 0x48, 0x10, 0x04, 0x42, 0x39, 0x0a, 0x13, 0x6f, 0x72, 0x67, 0x2e, 0x6c,
-	0x66, 0x65, 0x64, 0x67, 0x65, 0x2e, 0x65, 0x76, 0x65, 0x2e, 0x69, 0x6e, 0x66, 0x6f, 0x5a, 0x22,
-	0x67, 0x69, 0x74, 0x68, 0x75, 0x62, 0x2e, 0x63, 0x6f, 0x6d, 0x2f, 0x6c, 0x66, 0x2d, 0x65, 0x64,
-	0x67, 0x65, 0x2f, 0x65, 0x76, 0x65, 0x2d, 0x61, 0x70, 0x69, 0x2f, 0x67, 0x6f, 0x2f, 0x69, 0x6e,
-	0x66, 0x6f, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x54, 0x55, 0x53, 0x5f, 0x57, 0x41, 0x49, 0x54, 0x49, 0x4e, 0x47, 0x10, 0x02, 0x12, 0x27, 0x0a,
+	0x23, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x53,
+	0x54, 0x41, 0x54, 0x55, 0x53, 0x5f, 0x52, 0x45, 0x50, 0x41, 0x43, 0x4b, 0x5f, 0x41, 0x44, 0x56,
+	0x49, 0x53, 0x45, 0x44, 0x10, 0x03, 0x12, 0x1f, 0x0a, 0x1b, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c,
+	0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x55, 0x53, 0x5f, 0x46,
+	0x41, 0x49, 0x4c, 0x45, 0x44, 0x10, 0x04, 0x2a, 0xab, 0x02, 0x0a, 0x11, 0x43, 0x50, 0x55, 0x50,
+	0x6c, 0x61, 0x63, 0x65, 0x6d, 0x65, 0x6e, 0x74, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x12, 0x23, 0x0a,
+	0x1f, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x45,
+	0x52, 0x52, 0x4f, 0x52, 0x5f, 0x55, 0x4e, 0x53, 0x50, 0x45, 0x43, 0x49, 0x46, 0x49, 0x45, 0x44,
+	0x10, 0x00, 0x12, 0x24, 0x0a, 0x20, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d,
+	0x45, 0x4e, 0x54, 0x5f, 0x45, 0x52, 0x52, 0x4f, 0x52, 0x5f, 0x4e, 0x45, 0x45, 0x44, 0x53, 0x5f,
+	0x52, 0x45, 0x50, 0x41, 0x43, 0x4b, 0x10, 0x01, 0x12, 0x24, 0x0a, 0x20, 0x43, 0x50, 0x55, 0x5f,
+	0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x45, 0x52, 0x52, 0x4f, 0x52, 0x5f,
+	0x49, 0x4e, 0x53, 0x55, 0x46, 0x46, 0x49, 0x43, 0x49, 0x45, 0x4e, 0x54, 0x10, 0x02, 0x12, 0x26,
+	0x0a, 0x22, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f,
+	0x45, 0x52, 0x52, 0x4f, 0x52, 0x5f, 0x50, 0x4f, 0x4c, 0x49, 0x43, 0x59, 0x5f, 0x49, 0x4e, 0x56,
+	0x41, 0x4c, 0x49, 0x44, 0x10, 0x03, 0x12, 0x20, 0x0a, 0x1c, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c,
+	0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x45, 0x52, 0x52, 0x4f, 0x52, 0x5f, 0x4f, 0x44,
+	0x44, 0x5f, 0x56, 0x43, 0x50, 0x55, 0x10, 0x04, 0x12, 0x2c, 0x0a, 0x28, 0x43, 0x50, 0x55, 0x5f,
+	0x50, 0x4c, 0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x45, 0x52, 0x52, 0x4f, 0x52, 0x5f,
+	0x54, 0x4f, 0x50, 0x4f, 0x4c, 0x4f, 0x47, 0x59, 0x5f, 0x55, 0x4e, 0x53, 0x55, 0x50, 0x50, 0x4f,
+	0x52, 0x54, 0x45, 0x44, 0x10, 0x05, 0x12, 0x2d, 0x0a, 0x29, 0x43, 0x50, 0x55, 0x5f, 0x50, 0x4c,
+	0x41, 0x43, 0x45, 0x4d, 0x45, 0x4e, 0x54, 0x5f, 0x45, 0x52, 0x52, 0x4f, 0x52, 0x5f, 0x49, 0x53,
+	0x4f, 0x4c, 0x41, 0x54, 0x49, 0x4f, 0x4e, 0x5f, 0x55, 0x4e, 0x41, 0x56, 0x41, 0x49, 0x4c, 0x41,
+	0x42, 0x4c, 0x45, 0x10, 0x06, 0x2a, 0x8f, 0x01, 0x0a, 0x0d, 0x5a, 0x49, 0x6e, 0x66, 0x6f, 0x56,
+	0x70, 0x6e, 0x53, 0x74, 0x61, 0x74, 0x65, 0x12, 0x0f, 0x0a, 0x0b, 0x56, 0x50, 0x4e, 0x5f, 0x49,
+	0x4e, 0x56, 0x41, 0x4c, 0x49, 0x44, 0x10, 0x00, 0x12, 0x0f, 0x0a, 0x0b, 0x56, 0x50, 0x4e, 0x5f,
+	0x49, 0x4e, 0x49, 0x54, 0x49, 0x41, 0x4c, 0x10, 0x01, 0x12, 0x12, 0x0a, 0x0e, 0x56, 0x50, 0x4e,
+	0x5f, 0x43, 0x4f, 0x4e, 0x4e, 0x45, 0x43, 0x54, 0x49, 0x4e, 0x47, 0x10, 0x02, 0x12, 0x13, 0x0a,
+	0x0f, 0x56, 0x50, 0x4e, 0x5f, 0x45, 0x53, 0x54, 0x41, 0x42, 0x4c, 0x49, 0x53, 0x48, 0x45, 0x44,
+	0x10, 0x03, 0x12, 0x11, 0x0a, 0x0d, 0x56, 0x50, 0x4e, 0x5f, 0x49, 0x4e, 0x53, 0x54, 0x41, 0x4c,
+	0x4c, 0x45, 0x44, 0x10, 0x04, 0x12, 0x0f, 0x0a, 0x0b, 0x56, 0x50, 0x4e, 0x5f, 0x52, 0x45, 0x4b,
+	0x45, 0x59, 0x45, 0x44, 0x10, 0x05, 0x12, 0x0f, 0x0a, 0x0b, 0x56, 0x50, 0x4e, 0x5f, 0x44, 0x45,
+	0x4c, 0x45, 0x54, 0x45, 0x44, 0x10, 0x0a, 0x2a, 0x85, 0x01, 0x0a, 0x15, 0x5a, 0x4e, 0x65, 0x74,
+	0x77, 0x6f, 0x72, 0x6b, 0x49, 0x6e, 0x73, 0x74, 0x61, 0x6e, 0x63, 0x65, 0x53, 0x74, 0x61, 0x74,
+	0x65, 0x12, 0x1e, 0x0a, 0x1a, 0x5a, 0x4e, 0x45, 0x54, 0x49, 0x4e, 0x53, 0x54, 0x5f, 0x53, 0x54,
+	0x41, 0x54, 0x45, 0x5f, 0x55, 0x4e, 0x53, 0x50, 0x45, 0x43, 0x49, 0x46, 0x49, 0x45, 0x44, 0x10,
+	0x00, 0x12, 0x17, 0x0a, 0x13, 0x5a, 0x4e, 0x45, 0x54, 0x49, 0x4e, 0x53, 0x54, 0x5f, 0x53, 0x54,
+	0x41, 0x54, 0x45, 0x5f, 0x49, 0x4e, 0x49, 0x54, 0x10, 0x01, 0x12, 0x19, 0x0a, 0x15, 0x5a, 0x4e,
+	0x45, 0x54, 0x49, 0x4e, 0x53, 0x54, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x45, 0x5f, 0x4f, 0x4e, 0x4c,
+	0x49, 0x4e, 0x45, 0x10, 0x02, 0x12, 0x18, 0x0a, 0x14, 0x5a, 0x4e, 0x45, 0x54, 0x49, 0x4e, 0x53,
+	0x54, 0x5f, 0x53, 0x54, 0x41, 0x54, 0x45, 0x5f, 0x45, 0x52, 0x52, 0x4f, 0x52, 0x10, 0x03, 0x2a,
+	0x9e, 0x01, 0x0a, 0x0e, 0x4c, 0x6f, 0x63, 0x52, 0x65, 0x6c, 0x69, 0x61, 0x62, 0x69, 0x6c, 0x69,
+	0x74, 0x79, 0x12, 0x1f, 0x0a, 0x1b, 0x4c, 0x4f, 0x43, 0x5f, 0x52, 0x45, 0x4c, 0x49, 0x41, 0x42,
+	0x49, 0x4c, 0x49, 0x54, 0x59, 0x5f, 0x55, 0x4e, 0x53, 0x50, 0x45, 0x43, 0x49, 0x46, 0x49, 0x45,
+	0x44, 0x10, 0x00, 0x12, 0x1c, 0x0a, 0x18, 0x4c, 0x4f, 0x43, 0x5f, 0x52, 0x45, 0x4c, 0x49, 0x41,
+	0x42, 0x49, 0x4c, 0x49, 0x54, 0x59, 0x5f, 0x56, 0x45, 0x52, 0x59, 0x5f, 0x4c, 0x4f, 0x57, 0x10,
+	0x01, 0x12, 0x17, 0x0a, 0x13, 0x4c, 0x4f, 0x43, 0x5f, 0x52, 0x45, 0x4c, 0x49, 0x41, 0x42, 0x49,
+	0x4c, 0x49, 0x54, 0x59, 0x5f, 0x4c, 0x4f, 0x57, 0x10, 0x02, 0x12, 0x1a, 0x0a, 0x16, 0x4c, 0x4f,
+	0x43, 0x5f, 0x52, 0x45, 0x4c, 0x49, 0x41, 0x42, 0x49, 0x4c, 0x49, 0x54, 0x59, 0x5f, 0x4d, 0x45,
+	0x44, 0x49, 0x55, 0x4d, 0x10, 0x03, 0x12, 0x18, 0x0a, 0x14, 0x4c, 0x4f, 0x43, 0x5f, 0x52, 0x45,
+	0x4c, 0x49, 0x41, 0x42, 0x49, 0x4c, 0x49, 0x54, 0x59, 0x5f, 0x48, 0x49, 0x47, 0x48, 0x10, 0x04,
+	0x42, 0x39, 0x0a, 0x13, 0x6f, 0x72, 0x67, 0x2e, 0x6c, 0x66, 0x65, 0x64, 0x67, 0x65, 0x2e, 0x65,
+	0x76, 0x65, 0x2e, 0x69, 0x6e, 0x66, 0x6f, 0x5a, 0x22, 0x67, 0x69, 0x74, 0x68, 0x75, 0x62, 0x2e,
+	0x63, 0x6f, 0x6d, 0x2f, 0x6c, 0x66, 0x2d, 0x65, 0x64, 0x67, 0x65, 0x2f, 0x65, 0x76, 0x65, 0x2d,
+	0x61, 0x70, 0x69, 0x2f, 0x67, 0x6f, 0x2f, 0x69, 0x6e, 0x66, 0x6f, 0x62, 0x06, 0x70, 0x72, 0x6f,
+	0x74, 0x6f, 0x33,
 }
 
 var (
@@ -11214,7 +11475,7 @@ func file_info_info_proto_rawDescGZIP() []byte {
 	return file_info_info_proto_rawDescData
 }
 
-var file_info_info_proto_enumTypes = make([]protoimpl.EnumInfo, 34)
+var file_info_info_proto_enumTypes = make([]protoimpl.EnumInfo, 36)
 var file_info_info_proto_msgTypes = make([]protoimpl.MessageInfo, 70)
 var file_info_info_proto_goTypes = []interface{}{
 	(DepMetricItemType)(0),               // 0: org.lfedge.eve.info.DepMetricItemType
@@ -11246,297 +11507,302 @@ var file_info_info_proto_goTypes = []interface{}{
 	(SnapshotType)(0),                    // 26: org.lfedge.eve.info.SnapshotType
 	(ZInfoClusterNodeStatus)(0),          // 27: org.lfedge.eve.info.ZInfoClusterNodeStatus
 	(ZInfoClusterNodeQuorum)(0),          // 28: org.lfedge.eve.info.ZInfoClusterNodeQuorum
-	(CPUPlacementStatus)(0),              // 29: org.lfedge.eve.info.CPUPlacementStatus
-	(CPUPlacementError)(0),               // 30: org.lfedge.eve.info.CPUPlacementError
-	(ZInfoVpnState)(0),                   // 31: org.lfedge.eve.info.ZInfoVpnState
-	(ZNetworkInstanceState)(0),           // 32: org.lfedge.eve.info.ZNetworkInstanceState
-	(LocReliability)(0),                  // 33: org.lfedge.eve.info.LocReliability
-	(*SmartAttr)(nil),                    // 34: org.lfedge.eve.info.SmartAttr
-	(*StorageDiskInfo)(nil),              // 35: org.lfedge.eve.info.StorageDiskInfo
-	(*DeprecatedMetricItem)(nil),         // 36: org.lfedge.eve.info.deprecatedMetricItem
-	(*ZmetIPAssignmentEntry)(nil),        // 37: org.lfedge.eve.info.ZmetIPAssignmentEntry
-	(*ZmetVifInfo)(nil),                  // 38: org.lfedge.eve.info.ZmetVifInfo
-	(*ZioBundle)(nil),                    // 39: org.lfedge.eve.info.ZioBundle
-	(*IoAddresses)(nil),                  // 40: org.lfedge.eve.info.IoAddresses
-	(*VfPublishedInfo)(nil),              // 41: org.lfedge.eve.info.VfPublishedInfo
-	(*ZInfoManufacturer)(nil),            // 42: org.lfedge.eve.info.ZInfoManufacturer
-	(*ZInfoNetwork)(nil),                 // 43: org.lfedge.eve.info.ZInfoNetwork
-	(*GeoLoc)(nil),                       // 44: org.lfedge.eve.info.GeoLoc
-	(*ZInfoDNS)(nil),                     // 45: org.lfedge.eve.info.ZInfoDNS
-	(*ZInfoSW)(nil),                      // 46: org.lfedge.eve.info.ZInfoSW
-	(*VaultInfo)(nil),                    // 47: org.lfedge.eve.info.VaultInfo
-	(*DataSecAtRest)(nil),                // 48: org.lfedge.eve.info.DataSecAtRest
-	(*SecurityInfo)(nil),                 // 49: org.lfedge.eve.info.SecurityInfo
-	(*ZInfoConfigItem)(nil),              // 50: org.lfedge.eve.info.ZInfoConfigItem
-	(*ZInfoConfigItemStatus)(nil),        // 51: org.lfedge.eve.info.ZInfoConfigItemStatus
-	(*ZInfoAppInstance)(nil),             // 52: org.lfedge.eve.info.ZInfoAppInstance
-	(*ZInfoDeviceTasks)(nil),             // 53: org.lfedge.eve.info.ZInfoDeviceTasks
-	(*ZSimcardInfo)(nil),                 // 54: org.lfedge.eve.info.ZSimcardInfo
-	(*ZCellularModuleInfo)(nil),          // 55: org.lfedge.eve.info.ZCellularModuleInfo
-	(*ZCellularProvider)(nil),            // 56: org.lfedge.eve.info.ZCellularProvider
-	(*CellularBearer)(nil),               // 57: org.lfedge.eve.info.CellularBearer
-	(*CellularProfile)(nil),              // 58: org.lfedge.eve.info.CellularProfile
-	(*StorageDiskState)(nil),             // 59: org.lfedge.eve.info.StorageDiskState
-	(*StorageChildren)(nil),              // 60: org.lfedge.eve.info.StorageChildren
-	(*StorageInfo)(nil),                  // 61: org.lfedge.eve.info.StorageInfo
-	(*CPUPoolUtilization)(nil),           // 62: org.lfedge.eve.info.CPUPoolUtilization
-	(*CPUPoolWarning)(nil),               // 63: org.lfedge.eve.info.CPUPoolWarning
-	(*ZInfoDevice)(nil),                  // 64: org.lfedge.eve.info.ZInfoDevice
-	(*OptionalCapabilities)(nil),         // 65: org.lfedge.eve.info.OptionalCapabilities
-	(*AttestationInfo)(nil),              // 66: org.lfedge.eve.info.AttestationInfo
-	(*SystemAdapterInfo)(nil),            // 67: org.lfedge.eve.info.SystemAdapterInfo
-	(*DevicePortStatus)(nil),             // 68: org.lfedge.eve.info.DevicePortStatus
-	(*DevicePort)(nil),                   // 69: org.lfedge.eve.info.DevicePort
-	(*ProxyStatus)(nil),                  // 70: org.lfedge.eve.info.ProxyStatus
-	(*ProxyEntry)(nil),                   // 71: org.lfedge.eve.info.ProxyEntry
-	(*WirelessStatus)(nil),               // 72: org.lfedge.eve.info.WirelessStatus
-	(*ZCellularStatus)(nil),              // 73: org.lfedge.eve.info.ZCellularStatus
-	(*ZInfoDevSW)(nil),                   // 74: org.lfedge.eve.info.ZInfoDevSW
-	(*ZInfoStorage)(nil),                 // 75: org.lfedge.eve.info.ZInfoStorage
-	(*ZInfoSnapshot)(nil),                // 76: org.lfedge.eve.info.ZInfoSnapshot
-	(*ZInfoClusterNode)(nil),             // 77: org.lfedge.eve.info.ZInfoClusterNode
-	(*AppCPUAssignment)(nil),             // 78: org.lfedge.eve.info.AppCPUAssignment
-	(*ZInfoApp)(nil),                     // 79: org.lfedge.eve.info.ZInfoApp
-	(*ZInfoVpnLinkInfo)(nil),             // 80: org.lfedge.eve.info.ZInfoVpnLinkInfo
-	(*ZInfoVpnLink)(nil),                 // 81: org.lfedge.eve.info.ZInfoVpnLink
-	(*ZInfoVpnEndPoint)(nil),             // 82: org.lfedge.eve.info.ZInfoVpnEndPoint
-	(*ZInfoVpnConn)(nil),                 // 83: org.lfedge.eve.info.ZInfoVpnConn
-	(*ZInfoVpn)(nil),                     // 84: org.lfedge.eve.info.ZInfoVpn
-	(*ZInfoNetworkInstance)(nil),         // 85: org.lfedge.eve.info.ZInfoNetworkInstance
-	(*IPRoute)(nil),                      // 86: org.lfedge.eve.info.IPRoute
-	(*UsageInfo)(nil),                    // 87: org.lfedge.eve.info.UsageInfo
-	(*VolumeResources)(nil),              // 88: org.lfedge.eve.info.VolumeResources
-	(*ZInfoVolume)(nil),                  // 89: org.lfedge.eve.info.ZInfoVolume
-	(*ContentResources)(nil),             // 90: org.lfedge.eve.info.ContentResources
-	(*ZInfoContentTree)(nil),             // 91: org.lfedge.eve.info.ZInfoContentTree
-	(*ZInfoBlob)(nil),                    // 92: org.lfedge.eve.info.ZInfoBlob
-	(*ZInfoBlobList)(nil),                // 93: org.lfedge.eve.info.ZInfoBlobList
-	(*ZInfoMsg)(nil),                     // 94: org.lfedge.eve.info.ZInfoMsg
-	(*Capabilities)(nil),                 // 95: org.lfedge.eve.info.Capabilities
-	(*ZInfoAppInstMetaData)(nil),         // 96: org.lfedge.eve.info.ZInfoAppInstMetaData
-	(*ZInfoEdgeview)(nil),                // 97: org.lfedge.eve.info.ZInfoEdgeview
-	(*ZInfoLocation)(nil),                // 98: org.lfedge.eve.info.ZInfoLocation
-	(*ZInfoKubeClusterUpdateStatus)(nil), // 99: org.lfedge.eve.info.ZInfoKubeClusterUpdateStatus
-	(*ZInfoKubeCluster)(nil),             // 100: org.lfedge.eve.info.ZInfoKubeCluster
-	(*ZInfoHardware)(nil),                // 101: org.lfedge.eve.info.ZInfoHardware
-	nil,                                  // 102: org.lfedge.eve.info.ZInfoConfigItemStatus.ConfigItemsEntry
-	nil,                                  // 103: org.lfedge.eve.info.ZInfoConfigItemStatus.UnknownConfigItemsEntry
-	(evecommon.PhyIoType)(0),             // 104: org.lfedge.eve.common.PhyIoType
-	(evecommon.PhyIoMemberUsage)(0),      // 105: org.lfedge.eve.common.PhyIoMemberUsage
-	(*ErrorInfo)(nil),                    // 106: org.lfedge.eve.info.ErrorInfo
-	(evecommon.BearerType)(0),            // 107: org.lfedge.eve.common.BearerType
-	(evecommon.CellularIPType)(0),        // 108: org.lfedge.eve.common.CellularIPType
-	(*timestamppb.Timestamp)(nil),        // 109: google.protobuf.Timestamp
-	(*evecommon.DiskDescription)(nil),    // 110: org.lfedge.eve.common.DiskDescription
-	(*CertInfo)(nil),                     // 111: org.lfedge.eve.info.CertInfo
-	(*evecommon.PortConfigSource)(nil),   // 112: org.lfedge.eve.common.PortConfigSource
-	(*PNACStatus)(nil),                   // 113: org.lfedge.eve.info.PNACStatus
-	(*BondStatus)(nil),                   // 114: org.lfedge.eve.info.BondStatus
-	(evecommon.RadioAccessTechnology)(0), // 115: org.lfedge.eve.common.RadioAccessTechnology
-	(*ZInfoPatchEnvelope)(nil),           // 116: org.lfedge.eve.info.ZInfoPatchEnvelope
-	(*ZInfoNTPSources)(nil),              // 117: org.lfedge.eve.info.ZInfoNTPSources
-	(KubeComp)(0),                        // 118: org.lfedge.eve.info.KubeComp
-	(KubeCompUpdateStatus)(0),            // 119: org.lfedge.eve.info.KubeCompUpdateStatus
-	(*KubeNodeInfo)(nil),                 // 120: org.lfedge.eve.info.KubeNodeInfo
-	(*KubePodNameSpaceInfo)(nil),         // 121: org.lfedge.eve.info.KubePodNameSpaceInfo
-	(*KubeEVEAppPodInfo)(nil),            // 122: org.lfedge.eve.info.KubeEVEAppPodInfo
-	(*KubeStorageInfo)(nil),              // 123: org.lfedge.eve.info.KubeStorageInfo
-	(*KubeVMIInfo)(nil),                  // 124: org.lfedge.eve.info.KubeVMIInfo
-	(*KubeWitnessInfo)(nil),              // 125: org.lfedge.eve.info.KubeWitnessInfo
-	(*HardwareInventory)(nil),            // 126: org.lfedge.eve.info.HardwareInventory
+	(ZInfoClusterTransitionState)(0),     // 29: org.lfedge.eve.info.ZInfoClusterTransitionState
+	(ZInfoClusterTransitionFailure)(0),   // 30: org.lfedge.eve.info.ZInfoClusterTransitionFailure
+	(CPUPlacementStatus)(0),              // 31: org.lfedge.eve.info.CPUPlacementStatus
+	(CPUPlacementError)(0),               // 32: org.lfedge.eve.info.CPUPlacementError
+	(ZInfoVpnState)(0),                   // 33: org.lfedge.eve.info.ZInfoVpnState
+	(ZNetworkInstanceState)(0),           // 34: org.lfedge.eve.info.ZNetworkInstanceState
+	(LocReliability)(0),                  // 35: org.lfedge.eve.info.LocReliability
+	(*SmartAttr)(nil),                    // 36: org.lfedge.eve.info.SmartAttr
+	(*StorageDiskInfo)(nil),              // 37: org.lfedge.eve.info.StorageDiskInfo
+	(*DeprecatedMetricItem)(nil),         // 38: org.lfedge.eve.info.deprecatedMetricItem
+	(*ZmetIPAssignmentEntry)(nil),        // 39: org.lfedge.eve.info.ZmetIPAssignmentEntry
+	(*ZmetVifInfo)(nil),                  // 40: org.lfedge.eve.info.ZmetVifInfo
+	(*ZioBundle)(nil),                    // 41: org.lfedge.eve.info.ZioBundle
+	(*IoAddresses)(nil),                  // 42: org.lfedge.eve.info.IoAddresses
+	(*VfPublishedInfo)(nil),              // 43: org.lfedge.eve.info.VfPublishedInfo
+	(*ZInfoManufacturer)(nil),            // 44: org.lfedge.eve.info.ZInfoManufacturer
+	(*ZInfoNetwork)(nil),                 // 45: org.lfedge.eve.info.ZInfoNetwork
+	(*GeoLoc)(nil),                       // 46: org.lfedge.eve.info.GeoLoc
+	(*ZInfoDNS)(nil),                     // 47: org.lfedge.eve.info.ZInfoDNS
+	(*ZInfoSW)(nil),                      // 48: org.lfedge.eve.info.ZInfoSW
+	(*VaultInfo)(nil),                    // 49: org.lfedge.eve.info.VaultInfo
+	(*DataSecAtRest)(nil),                // 50: org.lfedge.eve.info.DataSecAtRest
+	(*SecurityInfo)(nil),                 // 51: org.lfedge.eve.info.SecurityInfo
+	(*ZInfoConfigItem)(nil),              // 52: org.lfedge.eve.info.ZInfoConfigItem
+	(*ZInfoConfigItemStatus)(nil),        // 53: org.lfedge.eve.info.ZInfoConfigItemStatus
+	(*ZInfoAppInstance)(nil),             // 54: org.lfedge.eve.info.ZInfoAppInstance
+	(*ZInfoDeviceTasks)(nil),             // 55: org.lfedge.eve.info.ZInfoDeviceTasks
+	(*ZSimcardInfo)(nil),                 // 56: org.lfedge.eve.info.ZSimcardInfo
+	(*ZCellularModuleInfo)(nil),          // 57: org.lfedge.eve.info.ZCellularModuleInfo
+	(*ZCellularProvider)(nil),            // 58: org.lfedge.eve.info.ZCellularProvider
+	(*CellularBearer)(nil),               // 59: org.lfedge.eve.info.CellularBearer
+	(*CellularProfile)(nil),              // 60: org.lfedge.eve.info.CellularProfile
+	(*StorageDiskState)(nil),             // 61: org.lfedge.eve.info.StorageDiskState
+	(*StorageChildren)(nil),              // 62: org.lfedge.eve.info.StorageChildren
+	(*StorageInfo)(nil),                  // 63: org.lfedge.eve.info.StorageInfo
+	(*CPUPoolUtilization)(nil),           // 64: org.lfedge.eve.info.CPUPoolUtilization
+	(*CPUPoolWarning)(nil),               // 65: org.lfedge.eve.info.CPUPoolWarning
+	(*ZInfoDevice)(nil),                  // 66: org.lfedge.eve.info.ZInfoDevice
+	(*OptionalCapabilities)(nil),         // 67: org.lfedge.eve.info.OptionalCapabilities
+	(*AttestationInfo)(nil),              // 68: org.lfedge.eve.info.AttestationInfo
+	(*SystemAdapterInfo)(nil),            // 69: org.lfedge.eve.info.SystemAdapterInfo
+	(*DevicePortStatus)(nil),             // 70: org.lfedge.eve.info.DevicePortStatus
+	(*DevicePort)(nil),                   // 71: org.lfedge.eve.info.DevicePort
+	(*ProxyStatus)(nil),                  // 72: org.lfedge.eve.info.ProxyStatus
+	(*ProxyEntry)(nil),                   // 73: org.lfedge.eve.info.ProxyEntry
+	(*WirelessStatus)(nil),               // 74: org.lfedge.eve.info.WirelessStatus
+	(*ZCellularStatus)(nil),              // 75: org.lfedge.eve.info.ZCellularStatus
+	(*ZInfoDevSW)(nil),                   // 76: org.lfedge.eve.info.ZInfoDevSW
+	(*ZInfoStorage)(nil),                 // 77: org.lfedge.eve.info.ZInfoStorage
+	(*ZInfoSnapshot)(nil),                // 78: org.lfedge.eve.info.ZInfoSnapshot
+	(*ZInfoClusterNode)(nil),             // 79: org.lfedge.eve.info.ZInfoClusterNode
+	(*AppCPUAssignment)(nil),             // 80: org.lfedge.eve.info.AppCPUAssignment
+	(*ZInfoApp)(nil),                     // 81: org.lfedge.eve.info.ZInfoApp
+	(*ZInfoVpnLinkInfo)(nil),             // 82: org.lfedge.eve.info.ZInfoVpnLinkInfo
+	(*ZInfoVpnLink)(nil),                 // 83: org.lfedge.eve.info.ZInfoVpnLink
+	(*ZInfoVpnEndPoint)(nil),             // 84: org.lfedge.eve.info.ZInfoVpnEndPoint
+	(*ZInfoVpnConn)(nil),                 // 85: org.lfedge.eve.info.ZInfoVpnConn
+	(*ZInfoVpn)(nil),                     // 86: org.lfedge.eve.info.ZInfoVpn
+	(*ZInfoNetworkInstance)(nil),         // 87: org.lfedge.eve.info.ZInfoNetworkInstance
+	(*IPRoute)(nil),                      // 88: org.lfedge.eve.info.IPRoute
+	(*UsageInfo)(nil),                    // 89: org.lfedge.eve.info.UsageInfo
+	(*VolumeResources)(nil),              // 90: org.lfedge.eve.info.VolumeResources
+	(*ZInfoVolume)(nil),                  // 91: org.lfedge.eve.info.ZInfoVolume
+	(*ContentResources)(nil),             // 92: org.lfedge.eve.info.ContentResources
+	(*ZInfoContentTree)(nil),             // 93: org.lfedge.eve.info.ZInfoContentTree
+	(*ZInfoBlob)(nil),                    // 94: org.lfedge.eve.info.ZInfoBlob
+	(*ZInfoBlobList)(nil),                // 95: org.lfedge.eve.info.ZInfoBlobList
+	(*ZInfoMsg)(nil),                     // 96: org.lfedge.eve.info.ZInfoMsg
+	(*Capabilities)(nil),                 // 97: org.lfedge.eve.info.Capabilities
+	(*ZInfoAppInstMetaData)(nil),         // 98: org.lfedge.eve.info.ZInfoAppInstMetaData
+	(*ZInfoEdgeview)(nil),                // 99: org.lfedge.eve.info.ZInfoEdgeview
+	(*ZInfoLocation)(nil),                // 100: org.lfedge.eve.info.ZInfoLocation
+	(*ZInfoKubeClusterUpdateStatus)(nil), // 101: org.lfedge.eve.info.ZInfoKubeClusterUpdateStatus
+	(*ZInfoKubeCluster)(nil),             // 102: org.lfedge.eve.info.ZInfoKubeCluster
+	(*ZInfoHardware)(nil),                // 103: org.lfedge.eve.info.ZInfoHardware
+	nil,                                  // 104: org.lfedge.eve.info.ZInfoConfigItemStatus.ConfigItemsEntry
+	nil,                                  // 105: org.lfedge.eve.info.ZInfoConfigItemStatus.UnknownConfigItemsEntry
+	(evecommon.PhyIoType)(0),             // 106: org.lfedge.eve.common.PhyIoType
+	(evecommon.PhyIoMemberUsage)(0),      // 107: org.lfedge.eve.common.PhyIoMemberUsage
+	(*ErrorInfo)(nil),                    // 108: org.lfedge.eve.info.ErrorInfo
+	(evecommon.BearerType)(0),            // 109: org.lfedge.eve.common.BearerType
+	(evecommon.CellularIPType)(0),        // 110: org.lfedge.eve.common.CellularIPType
+	(*timestamppb.Timestamp)(nil),        // 111: google.protobuf.Timestamp
+	(*evecommon.DiskDescription)(nil),    // 112: org.lfedge.eve.common.DiskDescription
+	(*CertInfo)(nil),                     // 113: org.lfedge.eve.info.CertInfo
+	(*evecommon.PortConfigSource)(nil),   // 114: org.lfedge.eve.common.PortConfigSource
+	(*PNACStatus)(nil),                   // 115: org.lfedge.eve.info.PNACStatus
+	(*BondStatus)(nil),                   // 116: org.lfedge.eve.info.BondStatus
+	(evecommon.RadioAccessTechnology)(0), // 117: org.lfedge.eve.common.RadioAccessTechnology
+	(*ZInfoPatchEnvelope)(nil),           // 118: org.lfedge.eve.info.ZInfoPatchEnvelope
+	(*ZInfoNTPSources)(nil),              // 119: org.lfedge.eve.info.ZInfoNTPSources
+	(KubeComp)(0),                        // 120: org.lfedge.eve.info.KubeComp
+	(KubeCompUpdateStatus)(0),            // 121: org.lfedge.eve.info.KubeCompUpdateStatus
+	(*KubeNodeInfo)(nil),                 // 122: org.lfedge.eve.info.KubeNodeInfo
+	(*KubePodNameSpaceInfo)(nil),         // 123: org.lfedge.eve.info.KubePodNameSpaceInfo
+	(*KubeEVEAppPodInfo)(nil),            // 124: org.lfedge.eve.info.KubeEVEAppPodInfo
+	(*KubeStorageInfo)(nil),              // 125: org.lfedge.eve.info.KubeStorageInfo
+	(*KubeVMIInfo)(nil),                  // 126: org.lfedge.eve.info.KubeVMIInfo
+	(*KubeWitnessInfo)(nil),              // 127: org.lfedge.eve.info.KubeWitnessInfo
+	(*HardwareInventory)(nil),            // 128: org.lfedge.eve.info.HardwareInventory
 }
 var file_info_info_proto_depIdxs = []int32{
-	34,  // 0: org.lfedge.eve.info.StorageDiskInfo.smart_attr:type_name -> org.lfedge.eve.info.SmartAttr
+	36,  // 0: org.lfedge.eve.info.StorageDiskInfo.smart_attr:type_name -> org.lfedge.eve.info.SmartAttr
 	0,   // 1: org.lfedge.eve.info.deprecatedMetricItem.type:type_name -> org.lfedge.eve.info.DepMetricItemType
-	104, // 2: org.lfedge.eve.info.ZioBundle.type:type_name -> org.lfedge.eve.common.PhyIoType
-	40,  // 3: org.lfedge.eve.info.ZioBundle.ioAddressList:type_name -> org.lfedge.eve.info.IoAddresses
-	105, // 4: org.lfedge.eve.info.ZioBundle.usage:type_name -> org.lfedge.eve.common.PhyIoMemberUsage
-	106, // 5: org.lfedge.eve.info.ZioBundle.err:type_name -> org.lfedge.eve.info.ErrorInfo
-	41,  // 6: org.lfedge.eve.info.IoAddresses.vf_info:type_name -> org.lfedge.eve.info.VfPublishedInfo
-	45,  // 7: org.lfedge.eve.info.ZInfoNetwork.dns:type_name -> org.lfedge.eve.info.ZInfoDNS
-	44,  // 8: org.lfedge.eve.info.ZInfoNetwork.location:type_name -> org.lfedge.eve.info.GeoLoc
-	106, // 9: org.lfedge.eve.info.ZInfoNetwork.networkErr:type_name -> org.lfedge.eve.info.ErrorInfo
-	70,  // 10: org.lfedge.eve.info.ZInfoNetwork.proxy:type_name -> org.lfedge.eve.info.ProxyStatus
+	106, // 2: org.lfedge.eve.info.ZioBundle.type:type_name -> org.lfedge.eve.common.PhyIoType
+	42,  // 3: org.lfedge.eve.info.ZioBundle.ioAddressList:type_name -> org.lfedge.eve.info.IoAddresses
+	107, // 4: org.lfedge.eve.info.ZioBundle.usage:type_name -> org.lfedge.eve.common.PhyIoMemberUsage
+	108, // 5: org.lfedge.eve.info.ZioBundle.err:type_name -> org.lfedge.eve.info.ErrorInfo
+	43,  // 6: org.lfedge.eve.info.IoAddresses.vf_info:type_name -> org.lfedge.eve.info.VfPublishedInfo
+	47,  // 7: org.lfedge.eve.info.ZInfoNetwork.dns:type_name -> org.lfedge.eve.info.ZInfoDNS
+	46,  // 8: org.lfedge.eve.info.ZInfoNetwork.location:type_name -> org.lfedge.eve.info.GeoLoc
+	108, // 9: org.lfedge.eve.info.ZInfoNetwork.networkErr:type_name -> org.lfedge.eve.info.ErrorInfo
+	72,  // 10: org.lfedge.eve.info.ZInfoNetwork.proxy:type_name -> org.lfedge.eve.info.ProxyStatus
 	2,   // 11: org.lfedge.eve.info.ZInfoSW.state:type_name -> org.lfedge.eve.info.ZSwState
 	4,   // 12: org.lfedge.eve.info.VaultInfo.status:type_name -> org.lfedge.eve.info.DataSecAtRestStatus
-	106, // 13: org.lfedge.eve.info.VaultInfo.vaultErr:type_name -> org.lfedge.eve.info.ErrorInfo
+	108, // 13: org.lfedge.eve.info.VaultInfo.vaultErr:type_name -> org.lfedge.eve.info.ErrorInfo
 	5,   // 14: org.lfedge.eve.info.VaultInfo.pcrStatus:type_name -> org.lfedge.eve.info.PCRStatus
 	6,   // 15: org.lfedge.eve.info.VaultInfo.unlock_method:type_name -> org.lfedge.eve.info.VaultUnlockMethod
 	7,   // 16: org.lfedge.eve.info.VaultInfo.key_derivation:type_name -> org.lfedge.eve.info.VaultKeyDerivation
 	4,   // 17: org.lfedge.eve.info.DataSecAtRest.status:type_name -> org.lfedge.eve.info.DataSecAtRestStatus
-	47,  // 18: org.lfedge.eve.info.DataSecAtRest.vaultList:type_name -> org.lfedge.eve.info.VaultInfo
-	102, // 19: org.lfedge.eve.info.ZInfoConfigItemStatus.configItems:type_name -> org.lfedge.eve.info.ZInfoConfigItemStatus.ConfigItemsEntry
-	103, // 20: org.lfedge.eve.info.ZInfoConfigItemStatus.unknownConfigItems:type_name -> org.lfedge.eve.info.ZInfoConfigItemStatus.UnknownConfigItemsEntry
+	49,  // 18: org.lfedge.eve.info.DataSecAtRest.vaultList:type_name -> org.lfedge.eve.info.VaultInfo
+	104, // 19: org.lfedge.eve.info.ZInfoConfigItemStatus.configItems:type_name -> org.lfedge.eve.info.ZInfoConfigItemStatus.ConfigItemsEntry
+	105, // 20: org.lfedge.eve.info.ZInfoConfigItemStatus.unknownConfigItems:type_name -> org.lfedge.eve.info.ZInfoConfigItemStatus.UnknownConfigItemsEntry
 	8,   // 21: org.lfedge.eve.info.ZSimcardInfo.type:type_name -> org.lfedge.eve.info.SimType
 	9,   // 22: org.lfedge.eve.info.ZCellularModuleInfo.operating_state:type_name -> org.lfedge.eve.info.ZCellularOperatingState
 	10,  // 23: org.lfedge.eve.info.ZCellularModuleInfo.control_protocol:type_name -> org.lfedge.eve.info.ZCellularControlProtocol
-	107, // 24: org.lfedge.eve.info.CellularBearer.bearer_type:type_name -> org.lfedge.eve.common.BearerType
-	108, // 25: org.lfedge.eve.info.CellularBearer.ip_type:type_name -> org.lfedge.eve.common.CellularIPType
-	109, // 26: org.lfedge.eve.info.CellularBearer.connected_at:type_name -> google.protobuf.Timestamp
-	107, // 27: org.lfedge.eve.info.CellularProfile.bearer_type:type_name -> org.lfedge.eve.common.BearerType
-	108, // 28: org.lfedge.eve.info.CellularProfile.ip_type:type_name -> org.lfedge.eve.common.CellularIPType
-	110, // 29: org.lfedge.eve.info.StorageDiskState.disk_name:type_name -> org.lfedge.eve.common.DiskDescription
+	109, // 24: org.lfedge.eve.info.CellularBearer.bearer_type:type_name -> org.lfedge.eve.common.BearerType
+	110, // 25: org.lfedge.eve.info.CellularBearer.ip_type:type_name -> org.lfedge.eve.common.CellularIPType
+	111, // 26: org.lfedge.eve.info.CellularBearer.connected_at:type_name -> google.protobuf.Timestamp
+	109, // 27: org.lfedge.eve.info.CellularProfile.bearer_type:type_name -> org.lfedge.eve.common.BearerType
+	110, // 28: org.lfedge.eve.info.CellularProfile.ip_type:type_name -> org.lfedge.eve.common.CellularIPType
+	112, // 29: org.lfedge.eve.info.StorageDiskState.disk_name:type_name -> org.lfedge.eve.common.DiskDescription
 	13,  // 30: org.lfedge.eve.info.StorageDiskState.status:type_name -> org.lfedge.eve.info.StorageStatus
 	14,  // 31: org.lfedge.eve.info.StorageChildren.current_raid:type_name -> org.lfedge.eve.info.StorageRaidType
-	59,  // 32: org.lfedge.eve.info.StorageChildren.disks:type_name -> org.lfedge.eve.info.StorageDiskState
-	60,  // 33: org.lfedge.eve.info.StorageChildren.children:type_name -> org.lfedge.eve.info.StorageChildren
+	61,  // 32: org.lfedge.eve.info.StorageChildren.disks:type_name -> org.lfedge.eve.info.StorageDiskState
+	62,  // 33: org.lfedge.eve.info.StorageChildren.children:type_name -> org.lfedge.eve.info.StorageChildren
 	15,  // 34: org.lfedge.eve.info.StorageInfo.storage_type:type_name -> org.lfedge.eve.info.StorageTypeInfo
 	14,  // 35: org.lfedge.eve.info.StorageInfo.current_raid:type_name -> org.lfedge.eve.info.StorageRaidType
 	13,  // 36: org.lfedge.eve.info.StorageInfo.storage_state:type_name -> org.lfedge.eve.info.StorageStatus
-	59,  // 37: org.lfedge.eve.info.StorageInfo.disks:type_name -> org.lfedge.eve.info.StorageDiskState
-	60,  // 38: org.lfedge.eve.info.StorageInfo.children:type_name -> org.lfedge.eve.info.StorageChildren
+	61,  // 37: org.lfedge.eve.info.StorageInfo.disks:type_name -> org.lfedge.eve.info.StorageDiskState
+	62,  // 38: org.lfedge.eve.info.StorageInfo.children:type_name -> org.lfedge.eve.info.StorageChildren
 	16,  // 39: org.lfedge.eve.info.CPUPoolUtilization.kind:type_name -> org.lfedge.eve.info.CPUPoolKind
-	63,  // 40: org.lfedge.eve.info.CPUPoolUtilization.warnings:type_name -> org.lfedge.eve.info.CPUPoolWarning
+	65,  // 40: org.lfedge.eve.info.CPUPoolUtilization.warnings:type_name -> org.lfedge.eve.info.CPUPoolWarning
 	17,  // 41: org.lfedge.eve.info.CPUPoolWarning.issue:type_name -> org.lfedge.eve.info.CPUPoolIssue
-	106, // 42: org.lfedge.eve.info.CPUPoolWarning.error:type_name -> org.lfedge.eve.info.ErrorInfo
-	42,  // 43: org.lfedge.eve.info.ZInfoDevice.minfo:type_name -> org.lfedge.eve.info.ZInfoManufacturer
-	43,  // 44: org.lfedge.eve.info.ZInfoDevice.network:type_name -> org.lfedge.eve.info.ZInfoNetwork
-	39,  // 45: org.lfedge.eve.info.ZInfoDevice.assignableAdapters:type_name -> org.lfedge.eve.info.ZioBundle
-	45,  // 46: org.lfedge.eve.info.ZInfoDevice.dns:type_name -> org.lfedge.eve.info.ZInfoDNS
-	75,  // 47: org.lfedge.eve.info.ZInfoDevice.storageList:type_name -> org.lfedge.eve.info.ZInfoStorage
-	109, // 48: org.lfedge.eve.info.ZInfoDevice.bootTime:type_name -> google.protobuf.Timestamp
-	74,  // 49: org.lfedge.eve.info.ZInfoDevice.swList:type_name -> org.lfedge.eve.info.ZInfoDevSW
-	36,  // 50: org.lfedge.eve.info.ZInfoDevice.metricItems:type_name -> org.lfedge.eve.info.deprecatedMetricItem
-	109, // 51: org.lfedge.eve.info.ZInfoDevice.lastRebootTime:type_name -> google.protobuf.Timestamp
-	67,  // 52: org.lfedge.eve.info.ZInfoDevice.systemAdapter:type_name -> org.lfedge.eve.info.SystemAdapterInfo
+	108, // 42: org.lfedge.eve.info.CPUPoolWarning.error:type_name -> org.lfedge.eve.info.ErrorInfo
+	44,  // 43: org.lfedge.eve.info.ZInfoDevice.minfo:type_name -> org.lfedge.eve.info.ZInfoManufacturer
+	45,  // 44: org.lfedge.eve.info.ZInfoDevice.network:type_name -> org.lfedge.eve.info.ZInfoNetwork
+	41,  // 45: org.lfedge.eve.info.ZInfoDevice.assignableAdapters:type_name -> org.lfedge.eve.info.ZioBundle
+	47,  // 46: org.lfedge.eve.info.ZInfoDevice.dns:type_name -> org.lfedge.eve.info.ZInfoDNS
+	77,  // 47: org.lfedge.eve.info.ZInfoDevice.storageList:type_name -> org.lfedge.eve.info.ZInfoStorage
+	111, // 48: org.lfedge.eve.info.ZInfoDevice.bootTime:type_name -> google.protobuf.Timestamp
+	76,  // 49: org.lfedge.eve.info.ZInfoDevice.swList:type_name -> org.lfedge.eve.info.ZInfoDevSW
+	38,  // 50: org.lfedge.eve.info.ZInfoDevice.metricItems:type_name -> org.lfedge.eve.info.deprecatedMetricItem
+	111, // 51: org.lfedge.eve.info.ZInfoDevice.lastRebootTime:type_name -> google.protobuf.Timestamp
+	69,  // 52: org.lfedge.eve.info.ZInfoDevice.systemAdapter:type_name -> org.lfedge.eve.info.SystemAdapterInfo
 	3,   // 53: org.lfedge.eve.info.ZInfoDevice.HSMStatus:type_name -> org.lfedge.eve.info.HwSecurityModuleStatus
-	48,  // 54: org.lfedge.eve.info.ZInfoDevice.dataSecAtRestInfo:type_name -> org.lfedge.eve.info.DataSecAtRest
-	49,  // 55: org.lfedge.eve.info.ZInfoDevice.sec_info:type_name -> org.lfedge.eve.info.SecurityInfo
-	51,  // 56: org.lfedge.eve.info.ZInfoDevice.configItemStatus:type_name -> org.lfedge.eve.info.ZInfoConfigItemStatus
-	52,  // 57: org.lfedge.eve.info.ZInfoDevice.appInstances:type_name -> org.lfedge.eve.info.ZInfoAppInstance
+	50,  // 54: org.lfedge.eve.info.ZInfoDevice.dataSecAtRestInfo:type_name -> org.lfedge.eve.info.DataSecAtRest
+	51,  // 55: org.lfedge.eve.info.ZInfoDevice.sec_info:type_name -> org.lfedge.eve.info.SecurityInfo
+	53,  // 56: org.lfedge.eve.info.ZInfoDevice.configItemStatus:type_name -> org.lfedge.eve.info.ZInfoConfigItemStatus
+	54,  // 57: org.lfedge.eve.info.ZInfoDevice.appInstances:type_name -> org.lfedge.eve.info.ZInfoAppInstance
 	19,  // 58: org.lfedge.eve.info.ZInfoDevice.last_boot_reason:type_name -> org.lfedge.eve.info.BootReason
-	55,  // 59: org.lfedge.eve.info.ZInfoDevice.cell_radios:type_name -> org.lfedge.eve.info.ZCellularModuleInfo
-	54,  // 60: org.lfedge.eve.info.ZInfoDevice.sims:type_name -> org.lfedge.eve.info.ZSimcardInfo
-	53,  // 61: org.lfedge.eve.info.ZInfoDevice.tasks:type_name -> org.lfedge.eve.info.ZInfoDeviceTasks
+	57,  // 59: org.lfedge.eve.info.ZInfoDevice.cell_radios:type_name -> org.lfedge.eve.info.ZCellularModuleInfo
+	56,  // 60: org.lfedge.eve.info.ZInfoDevice.sims:type_name -> org.lfedge.eve.info.ZSimcardInfo
+	55,  // 61: org.lfedge.eve.info.ZInfoDevice.tasks:type_name -> org.lfedge.eve.info.ZInfoDeviceTasks
 	20,  // 62: org.lfedge.eve.info.ZInfoDevice.maintenance_mode_reason:type_name -> org.lfedge.eve.info.MaintenanceModeReason
-	95,  // 63: org.lfedge.eve.info.ZInfoDevice.capabilities:type_name -> org.lfedge.eve.info.Capabilities
+	97,  // 63: org.lfedge.eve.info.ZInfoDevice.capabilities:type_name -> org.lfedge.eve.info.Capabilities
 	11,  // 64: org.lfedge.eve.info.ZInfoDevice.state:type_name -> org.lfedge.eve.info.ZDeviceState
 	12,  // 65: org.lfedge.eve.info.ZInfoDevice.sub_state:type_name -> org.lfedge.eve.info.ZDeviceSubState
 	20,  // 66: org.lfedge.eve.info.ZInfoDevice.maintenance_mode_reasons:type_name -> org.lfedge.eve.info.MaintenanceModeReason
-	61,  // 67: org.lfedge.eve.info.ZInfoDevice.storage_info:type_name -> org.lfedge.eve.info.StorageInfo
-	66,  // 68: org.lfedge.eve.info.ZInfoDevice.attestation_info:type_name -> org.lfedge.eve.info.AttestationInfo
+	63,  // 67: org.lfedge.eve.info.ZInfoDevice.storage_info:type_name -> org.lfedge.eve.info.StorageInfo
+	68,  // 68: org.lfedge.eve.info.ZInfoDevice.attestation_info:type_name -> org.lfedge.eve.info.AttestationInfo
 	18,  // 69: org.lfedge.eve.info.ZInfoDevice.api_capability:type_name -> org.lfedge.eve.info.APICapability
-	65,  // 70: org.lfedge.eve.info.ZInfoDevice.optional_capabilities:type_name -> org.lfedge.eve.info.OptionalCapabilities
-	111, // 71: org.lfedge.eve.info.ZInfoDevice.enrolled_certs:type_name -> org.lfedge.eve.info.CertInfo
-	62,  // 72: org.lfedge.eve.info.ZInfoDevice.cpu_pools:type_name -> org.lfedge.eve.info.CPUPoolUtilization
+	67,  // 70: org.lfedge.eve.info.ZInfoDevice.optional_capabilities:type_name -> org.lfedge.eve.info.OptionalCapabilities
+	113, // 71: org.lfedge.eve.info.ZInfoDevice.enrolled_certs:type_name -> org.lfedge.eve.info.CertInfo
+	64,  // 72: org.lfedge.eve.info.ZInfoDevice.cpu_pools:type_name -> org.lfedge.eve.info.CPUPoolUtilization
 	21,  // 73: org.lfedge.eve.info.AttestationInfo.state:type_name -> org.lfedge.eve.info.AttestationState
-	106, // 74: org.lfedge.eve.info.AttestationInfo.error:type_name -> org.lfedge.eve.info.ErrorInfo
-	68,  // 75: org.lfedge.eve.info.SystemAdapterInfo.status:type_name -> org.lfedge.eve.info.DevicePortStatus
-	109, // 76: org.lfedge.eve.info.DevicePortStatus.timePriority:type_name -> google.protobuf.Timestamp
-	109, // 77: org.lfedge.eve.info.DevicePortStatus.lastFailed:type_name -> google.protobuf.Timestamp
-	109, // 78: org.lfedge.eve.info.DevicePortStatus.lastSucceeded:type_name -> google.protobuf.Timestamp
-	69,  // 79: org.lfedge.eve.info.DevicePortStatus.ports:type_name -> org.lfedge.eve.info.DevicePort
-	70,  // 80: org.lfedge.eve.info.DevicePort.proxy:type_name -> org.lfedge.eve.info.ProxyStatus
-	45,  // 81: org.lfedge.eve.info.DevicePort.dns:type_name -> org.lfedge.eve.info.ZInfoDNS
-	44,  // 82: org.lfedge.eve.info.DevicePort.location:type_name -> org.lfedge.eve.info.GeoLoc
-	106, // 83: org.lfedge.eve.info.DevicePort.err:type_name -> org.lfedge.eve.info.ErrorInfo
-	105, // 84: org.lfedge.eve.info.DevicePort.usage:type_name -> org.lfedge.eve.common.PhyIoMemberUsage
-	72,  // 85: org.lfedge.eve.info.DevicePort.wireless_status:type_name -> org.lfedge.eve.info.WirelessStatus
-	112, // 86: org.lfedge.eve.info.DevicePort.config_source:type_name -> org.lfedge.eve.common.PortConfigSource
-	113, // 87: org.lfedge.eve.info.DevicePort.pnac_status:type_name -> org.lfedge.eve.info.PNACStatus
-	114, // 88: org.lfedge.eve.info.DevicePort.bond_status:type_name -> org.lfedge.eve.info.BondStatus
-	71,  // 89: org.lfedge.eve.info.ProxyStatus.proxies:type_name -> org.lfedge.eve.info.ProxyEntry
+	108, // 74: org.lfedge.eve.info.AttestationInfo.error:type_name -> org.lfedge.eve.info.ErrorInfo
+	70,  // 75: org.lfedge.eve.info.SystemAdapterInfo.status:type_name -> org.lfedge.eve.info.DevicePortStatus
+	111, // 76: org.lfedge.eve.info.DevicePortStatus.timePriority:type_name -> google.protobuf.Timestamp
+	111, // 77: org.lfedge.eve.info.DevicePortStatus.lastFailed:type_name -> google.protobuf.Timestamp
+	111, // 78: org.lfedge.eve.info.DevicePortStatus.lastSucceeded:type_name -> google.protobuf.Timestamp
+	71,  // 79: org.lfedge.eve.info.DevicePortStatus.ports:type_name -> org.lfedge.eve.info.DevicePort
+	72,  // 80: org.lfedge.eve.info.DevicePort.proxy:type_name -> org.lfedge.eve.info.ProxyStatus
+	47,  // 81: org.lfedge.eve.info.DevicePort.dns:type_name -> org.lfedge.eve.info.ZInfoDNS
+	46,  // 82: org.lfedge.eve.info.DevicePort.location:type_name -> org.lfedge.eve.info.GeoLoc
+	108, // 83: org.lfedge.eve.info.DevicePort.err:type_name -> org.lfedge.eve.info.ErrorInfo
+	107, // 84: org.lfedge.eve.info.DevicePort.usage:type_name -> org.lfedge.eve.common.PhyIoMemberUsage
+	74,  // 85: org.lfedge.eve.info.DevicePort.wireless_status:type_name -> org.lfedge.eve.info.WirelessStatus
+	114, // 86: org.lfedge.eve.info.DevicePort.config_source:type_name -> org.lfedge.eve.common.PortConfigSource
+	115, // 87: org.lfedge.eve.info.DevicePort.pnac_status:type_name -> org.lfedge.eve.info.PNACStatus
+	116, // 88: org.lfedge.eve.info.DevicePort.bond_status:type_name -> org.lfedge.eve.info.BondStatus
+	73,  // 89: org.lfedge.eve.info.ProxyStatus.proxies:type_name -> org.lfedge.eve.info.ProxyEntry
 	23,  // 90: org.lfedge.eve.info.WirelessStatus.type:type_name -> org.lfedge.eve.info.WirelessType
-	73,  // 91: org.lfedge.eve.info.WirelessStatus.cellular:type_name -> org.lfedge.eve.info.ZCellularStatus
-	56,  // 92: org.lfedge.eve.info.ZCellularStatus.providers:type_name -> org.lfedge.eve.info.ZCellularProvider
-	115, // 93: org.lfedge.eve.info.ZCellularStatus.current_rats:type_name -> org.lfedge.eve.common.RadioAccessTechnology
-	109, // 94: org.lfedge.eve.info.ZCellularStatus.connected_at:type_name -> google.protobuf.Timestamp
-	57,  // 95: org.lfedge.eve.info.ZCellularStatus.bearers:type_name -> org.lfedge.eve.info.CellularBearer
-	58,  // 96: org.lfedge.eve.info.ZCellularStatus.profiles:type_name -> org.lfedge.eve.info.CellularProfile
+	75,  // 91: org.lfedge.eve.info.WirelessStatus.cellular:type_name -> org.lfedge.eve.info.ZCellularStatus
+	58,  // 92: org.lfedge.eve.info.ZCellularStatus.providers:type_name -> org.lfedge.eve.info.ZCellularProvider
+	117, // 93: org.lfedge.eve.info.ZCellularStatus.current_rats:type_name -> org.lfedge.eve.common.RadioAccessTechnology
+	111, // 94: org.lfedge.eve.info.ZCellularStatus.connected_at:type_name -> google.protobuf.Timestamp
+	59,  // 95: org.lfedge.eve.info.ZCellularStatus.bearers:type_name -> org.lfedge.eve.info.CellularBearer
+	60,  // 96: org.lfedge.eve.info.ZCellularStatus.profiles:type_name -> org.lfedge.eve.info.CellularProfile
 	2,   // 97: org.lfedge.eve.info.ZInfoDevSW.status:type_name -> org.lfedge.eve.info.ZSwState
-	106, // 98: org.lfedge.eve.info.ZInfoDevSW.swErr:type_name -> org.lfedge.eve.info.ErrorInfo
+	108, // 98: org.lfedge.eve.info.ZInfoDevSW.swErr:type_name -> org.lfedge.eve.info.ErrorInfo
 	24,  // 99: org.lfedge.eve.info.ZInfoDevSW.userStatus:type_name -> org.lfedge.eve.info.BaseOsStatus
 	25,  // 100: org.lfedge.eve.info.ZInfoDevSW.subStatus:type_name -> org.lfedge.eve.info.BaseOsSubStatus
-	109, // 101: org.lfedge.eve.info.ZInfoSnapshot.create_time:type_name -> google.protobuf.Timestamp
+	111, // 101: org.lfedge.eve.info.ZInfoSnapshot.create_time:type_name -> google.protobuf.Timestamp
 	26,  // 102: org.lfedge.eve.info.ZInfoSnapshot.type:type_name -> org.lfedge.eve.info.SnapshotType
-	106, // 103: org.lfedge.eve.info.ZInfoSnapshot.snap_err:type_name -> org.lfedge.eve.info.ErrorInfo
+	108, // 103: org.lfedge.eve.info.ZInfoSnapshot.snap_err:type_name -> org.lfedge.eve.info.ErrorInfo
 	27,  // 104: org.lfedge.eve.info.ZInfoClusterNode.node_status:type_name -> org.lfedge.eve.info.ZInfoClusterNodeStatus
 	28,  // 105: org.lfedge.eve.info.ZInfoClusterNode.quorum:type_name -> org.lfedge.eve.info.ZInfoClusterNodeQuorum
-	106, // 106: org.lfedge.eve.info.ZInfoClusterNode.error:type_name -> org.lfedge.eve.info.ErrorInfo
-	109, // 107: org.lfedge.eve.info.ZInfoClusterNode.quorum_change_time:type_name -> google.protobuf.Timestamp
-	46,  // 108: org.lfedge.eve.info.ZInfoApp.softwareList:type_name -> org.lfedge.eve.info.ZInfoSW
-	109, // 109: org.lfedge.eve.info.ZInfoApp.bootTime:type_name -> google.protobuf.Timestamp
-	39,  // 110: org.lfedge.eve.info.ZInfoApp.assignedAdapters:type_name -> org.lfedge.eve.info.ZioBundle
-	106, // 111: org.lfedge.eve.info.ZInfoApp.appErr:type_name -> org.lfedge.eve.info.ErrorInfo
-	2,   // 112: org.lfedge.eve.info.ZInfoApp.state:type_name -> org.lfedge.eve.info.ZSwState
-	43,  // 113: org.lfedge.eve.info.ZInfoApp.network:type_name -> org.lfedge.eve.info.ZInfoNetwork
-	76,  // 114: org.lfedge.eve.info.ZInfoApp.snapshots:type_name -> org.lfedge.eve.info.ZInfoSnapshot
-	78,  // 115: org.lfedge.eve.info.ZInfoApp.assigned_cpus:type_name -> org.lfedge.eve.info.AppCPUAssignment
-	29,  // 116: org.lfedge.eve.info.ZInfoApp.cpu_placement_status:type_name -> org.lfedge.eve.info.CPUPlacementStatus
-	30,  // 117: org.lfedge.eve.info.ZInfoApp.cpu_placement_error:type_name -> org.lfedge.eve.info.CPUPlacementError
-	31,  // 118: org.lfedge.eve.info.ZInfoVpnLink.state:type_name -> org.lfedge.eve.info.ZInfoVpnState
-	80,  // 119: org.lfedge.eve.info.ZInfoVpnLink.lInfo:type_name -> org.lfedge.eve.info.ZInfoVpnLinkInfo
-	80,  // 120: org.lfedge.eve.info.ZInfoVpnLink.rInfo:type_name -> org.lfedge.eve.info.ZInfoVpnLinkInfo
-	31,  // 121: org.lfedge.eve.info.ZInfoVpnConn.state:type_name -> org.lfedge.eve.info.ZInfoVpnState
-	82,  // 122: org.lfedge.eve.info.ZInfoVpnConn.lInfo:type_name -> org.lfedge.eve.info.ZInfoVpnEndPoint
-	82,  // 123: org.lfedge.eve.info.ZInfoVpnConn.rInfo:type_name -> org.lfedge.eve.info.ZInfoVpnEndPoint
-	81,  // 124: org.lfedge.eve.info.ZInfoVpnConn.links:type_name -> org.lfedge.eve.info.ZInfoVpnLink
-	83,  // 125: org.lfedge.eve.info.ZInfoVpn.conn:type_name -> org.lfedge.eve.info.ZInfoVpnConn
-	109, // 126: org.lfedge.eve.info.ZInfoNetworkInstance.upTimeStamp:type_name -> google.protobuf.Timestamp
-	46,  // 127: org.lfedge.eve.info.ZInfoNetworkInstance.softwareList:type_name -> org.lfedge.eve.info.ZInfoSW
-	37,  // 128: org.lfedge.eve.info.ZInfoNetworkInstance.ipAssignments:type_name -> org.lfedge.eve.info.ZmetIPAssignmentEntry
-	38,  // 129: org.lfedge.eve.info.ZInfoNetworkInstance.vifs:type_name -> org.lfedge.eve.info.ZmetVifInfo
-	39,  // 130: org.lfedge.eve.info.ZInfoNetworkInstance.assignedAdapters:type_name -> org.lfedge.eve.info.ZioBundle
-	84,  // 131: org.lfedge.eve.info.ZInfoNetworkInstance.vinfo:type_name -> org.lfedge.eve.info.ZInfoVpn
-	106, // 132: org.lfedge.eve.info.ZInfoNetworkInstance.networkErr:type_name -> org.lfedge.eve.info.ErrorInfo
-	32,  // 133: org.lfedge.eve.info.ZInfoNetworkInstance.state:type_name -> org.lfedge.eve.info.ZNetworkInstanceState
-	86,  // 134: org.lfedge.eve.info.ZInfoNetworkInstance.ip_routes:type_name -> org.lfedge.eve.info.IPRoute
-	109, // 135: org.lfedge.eve.info.UsageInfo.createTime:type_name -> google.protobuf.Timestamp
-	109, // 136: org.lfedge.eve.info.UsageInfo.lastRefcountChangeTime:type_name -> google.protobuf.Timestamp
-	87,  // 137: org.lfedge.eve.info.ZInfoVolume.usage:type_name -> org.lfedge.eve.info.UsageInfo
-	88,  // 138: org.lfedge.eve.info.ZInfoVolume.resources:type_name -> org.lfedge.eve.info.VolumeResources
-	2,   // 139: org.lfedge.eve.info.ZInfoVolume.state:type_name -> org.lfedge.eve.info.ZSwState
-	106, // 140: org.lfedge.eve.info.ZInfoVolume.volumeErr:type_name -> org.lfedge.eve.info.ErrorInfo
-	90,  // 141: org.lfedge.eve.info.ZInfoContentTree.resources:type_name -> org.lfedge.eve.info.ContentResources
-	87,  // 142: org.lfedge.eve.info.ZInfoContentTree.usage:type_name -> org.lfedge.eve.info.UsageInfo
-	2,   // 143: org.lfedge.eve.info.ZInfoContentTree.state:type_name -> org.lfedge.eve.info.ZSwState
-	106, // 144: org.lfedge.eve.info.ZInfoContentTree.err:type_name -> org.lfedge.eve.info.ErrorInfo
-	90,  // 145: org.lfedge.eve.info.ZInfoBlob.resources:type_name -> org.lfedge.eve.info.ContentResources
-	87,  // 146: org.lfedge.eve.info.ZInfoBlob.usage:type_name -> org.lfedge.eve.info.UsageInfo
-	2,   // 147: org.lfedge.eve.info.ZInfoBlob.state:type_name -> org.lfedge.eve.info.ZSwState
-	106, // 148: org.lfedge.eve.info.ZInfoBlob.err:type_name -> org.lfedge.eve.info.ErrorInfo
-	92,  // 149: org.lfedge.eve.info.ZInfoBlobList.blob:type_name -> org.lfedge.eve.info.ZInfoBlob
-	1,   // 150: org.lfedge.eve.info.ZInfoMsg.ztype:type_name -> org.lfedge.eve.info.ZInfoTypes
-	64,  // 151: org.lfedge.eve.info.ZInfoMsg.dinfo:type_name -> org.lfedge.eve.info.ZInfoDevice
-	79,  // 152: org.lfedge.eve.info.ZInfoMsg.ainfo:type_name -> org.lfedge.eve.info.ZInfoApp
-	85,  // 153: org.lfedge.eve.info.ZInfoMsg.niinfo:type_name -> org.lfedge.eve.info.ZInfoNetworkInstance
-	89,  // 154: org.lfedge.eve.info.ZInfoMsg.vinfo:type_name -> org.lfedge.eve.info.ZInfoVolume
-	91,  // 155: org.lfedge.eve.info.ZInfoMsg.cinfo:type_name -> org.lfedge.eve.info.ZInfoContentTree
-	93,  // 156: org.lfedge.eve.info.ZInfoMsg.binfo:type_name -> org.lfedge.eve.info.ZInfoBlobList
-	96,  // 157: org.lfedge.eve.info.ZInfoMsg.amdinfo:type_name -> org.lfedge.eve.info.ZInfoAppInstMetaData
-	97,  // 158: org.lfedge.eve.info.ZInfoMsg.evinfo:type_name -> org.lfedge.eve.info.ZInfoEdgeview
-	101, // 159: org.lfedge.eve.info.ZInfoMsg.hwinfo:type_name -> org.lfedge.eve.info.ZInfoHardware
-	98,  // 160: org.lfedge.eve.info.ZInfoMsg.locinfo:type_name -> org.lfedge.eve.info.ZInfoLocation
-	116, // 161: org.lfedge.eve.info.ZInfoMsg.patchInfo:type_name -> org.lfedge.eve.info.ZInfoPatchEnvelope
-	77,  // 162: org.lfedge.eve.info.ZInfoMsg.cluster_node:type_name -> org.lfedge.eve.info.ZInfoClusterNode
-	117, // 163: org.lfedge.eve.info.ZInfoMsg.ntp_sources:type_name -> org.lfedge.eve.info.ZInfoNTPSources
-	100, // 164: org.lfedge.eve.info.ZInfoMsg.cluster_info:type_name -> org.lfedge.eve.info.ZInfoKubeCluster
-	99,  // 165: org.lfedge.eve.info.ZInfoMsg.cluster_update_info:type_name -> org.lfedge.eve.info.ZInfoKubeClusterUpdateStatus
-	109, // 166: org.lfedge.eve.info.ZInfoMsg.atTimeStamp:type_name -> google.protobuf.Timestamp
-	22,  // 167: org.lfedge.eve.info.ZInfoAppInstMetaData.type:type_name -> org.lfedge.eve.info.AppInstMetaDataType
-	109, // 168: org.lfedge.eve.info.ZInfoEdgeview.expire_time:type_name -> google.protobuf.Timestamp
-	109, // 169: org.lfedge.eve.info.ZInfoEdgeview.started_time:type_name -> google.protobuf.Timestamp
-	109, // 170: org.lfedge.eve.info.ZInfoLocation.utc_timestamp:type_name -> google.protobuf.Timestamp
-	33,  // 171: org.lfedge.eve.info.ZInfoLocation.horizontal_reliability:type_name -> org.lfedge.eve.info.LocReliability
-	33,  // 172: org.lfedge.eve.info.ZInfoLocation.vertical_reliability:type_name -> org.lfedge.eve.info.LocReliability
-	118, // 173: org.lfedge.eve.info.ZInfoKubeClusterUpdateStatus.component:type_name -> org.lfedge.eve.info.KubeComp
-	119, // 174: org.lfedge.eve.info.ZInfoKubeClusterUpdateStatus.status:type_name -> org.lfedge.eve.info.KubeCompUpdateStatus
-	106, // 175: org.lfedge.eve.info.ZInfoKubeClusterUpdateStatus.error:type_name -> org.lfedge.eve.info.ErrorInfo
-	120, // 176: org.lfedge.eve.info.ZInfoKubeCluster.nodes:type_name -> org.lfedge.eve.info.KubeNodeInfo
-	121, // 177: org.lfedge.eve.info.ZInfoKubeCluster.pod_name_spaces:type_name -> org.lfedge.eve.info.KubePodNameSpaceInfo
-	122, // 178: org.lfedge.eve.info.ZInfoKubeCluster.eve_apps:type_name -> org.lfedge.eve.info.KubeEVEAppPodInfo
-	123, // 179: org.lfedge.eve.info.ZInfoKubeCluster.storage:type_name -> org.lfedge.eve.info.KubeStorageInfo
-	124, // 180: org.lfedge.eve.info.ZInfoKubeCluster.eve_vm_apps:type_name -> org.lfedge.eve.info.KubeVMIInfo
-	125, // 181: org.lfedge.eve.info.ZInfoKubeCluster.witness:type_name -> org.lfedge.eve.info.KubeWitnessInfo
-	35,  // 182: org.lfedge.eve.info.ZInfoHardware.disks:type_name -> org.lfedge.eve.info.StorageDiskInfo
-	126, // 183: org.lfedge.eve.info.ZInfoHardware.inventory:type_name -> org.lfedge.eve.info.HardwareInventory
-	50,  // 184: org.lfedge.eve.info.ZInfoConfigItemStatus.ConfigItemsEntry.value:type_name -> org.lfedge.eve.info.ZInfoConfigItem
-	50,  // 185: org.lfedge.eve.info.ZInfoConfigItemStatus.UnknownConfigItemsEntry.value:type_name -> org.lfedge.eve.info.ZInfoConfigItem
-	186, // [186:186] is the sub-list for method output_type
-	186, // [186:186] is the sub-list for method input_type
-	186, // [186:186] is the sub-list for extension type_name
-	186, // [186:186] is the sub-list for extension extendee
-	0,   // [0:186] is the sub-list for field type_name
+	108, // 106: org.lfedge.eve.info.ZInfoClusterNode.error:type_name -> org.lfedge.eve.info.ErrorInfo
+	111, // 107: org.lfedge.eve.info.ZInfoClusterNode.quorum_change_time:type_name -> google.protobuf.Timestamp
+	29,  // 108: org.lfedge.eve.info.ZInfoClusterNode.transition_state:type_name -> org.lfedge.eve.info.ZInfoClusterTransitionState
+	111, // 109: org.lfedge.eve.info.ZInfoClusterNode.transition_start_time:type_name -> google.protobuf.Timestamp
+	30,  // 110: org.lfedge.eve.info.ZInfoClusterNode.transition_failure:type_name -> org.lfedge.eve.info.ZInfoClusterTransitionFailure
+	48,  // 111: org.lfedge.eve.info.ZInfoApp.softwareList:type_name -> org.lfedge.eve.info.ZInfoSW
+	111, // 112: org.lfedge.eve.info.ZInfoApp.bootTime:type_name -> google.protobuf.Timestamp
+	41,  // 113: org.lfedge.eve.info.ZInfoApp.assignedAdapters:type_name -> org.lfedge.eve.info.ZioBundle
+	108, // 114: org.lfedge.eve.info.ZInfoApp.appErr:type_name -> org.lfedge.eve.info.ErrorInfo
+	2,   // 115: org.lfedge.eve.info.ZInfoApp.state:type_name -> org.lfedge.eve.info.ZSwState
+	45,  // 116: org.lfedge.eve.info.ZInfoApp.network:type_name -> org.lfedge.eve.info.ZInfoNetwork
+	78,  // 117: org.lfedge.eve.info.ZInfoApp.snapshots:type_name -> org.lfedge.eve.info.ZInfoSnapshot
+	80,  // 118: org.lfedge.eve.info.ZInfoApp.assigned_cpus:type_name -> org.lfedge.eve.info.AppCPUAssignment
+	31,  // 119: org.lfedge.eve.info.ZInfoApp.cpu_placement_status:type_name -> org.lfedge.eve.info.CPUPlacementStatus
+	32,  // 120: org.lfedge.eve.info.ZInfoApp.cpu_placement_error:type_name -> org.lfedge.eve.info.CPUPlacementError
+	33,  // 121: org.lfedge.eve.info.ZInfoVpnLink.state:type_name -> org.lfedge.eve.info.ZInfoVpnState
+	82,  // 122: org.lfedge.eve.info.ZInfoVpnLink.lInfo:type_name -> org.lfedge.eve.info.ZInfoVpnLinkInfo
+	82,  // 123: org.lfedge.eve.info.ZInfoVpnLink.rInfo:type_name -> org.lfedge.eve.info.ZInfoVpnLinkInfo
+	33,  // 124: org.lfedge.eve.info.ZInfoVpnConn.state:type_name -> org.lfedge.eve.info.ZInfoVpnState
+	84,  // 125: org.lfedge.eve.info.ZInfoVpnConn.lInfo:type_name -> org.lfedge.eve.info.ZInfoVpnEndPoint
+	84,  // 126: org.lfedge.eve.info.ZInfoVpnConn.rInfo:type_name -> org.lfedge.eve.info.ZInfoVpnEndPoint
+	83,  // 127: org.lfedge.eve.info.ZInfoVpnConn.links:type_name -> org.lfedge.eve.info.ZInfoVpnLink
+	85,  // 128: org.lfedge.eve.info.ZInfoVpn.conn:type_name -> org.lfedge.eve.info.ZInfoVpnConn
+	111, // 129: org.lfedge.eve.info.ZInfoNetworkInstance.upTimeStamp:type_name -> google.protobuf.Timestamp
+	48,  // 130: org.lfedge.eve.info.ZInfoNetworkInstance.softwareList:type_name -> org.lfedge.eve.info.ZInfoSW
+	39,  // 131: org.lfedge.eve.info.ZInfoNetworkInstance.ipAssignments:type_name -> org.lfedge.eve.info.ZmetIPAssignmentEntry
+	40,  // 132: org.lfedge.eve.info.ZInfoNetworkInstance.vifs:type_name -> org.lfedge.eve.info.ZmetVifInfo
+	41,  // 133: org.lfedge.eve.info.ZInfoNetworkInstance.assignedAdapters:type_name -> org.lfedge.eve.info.ZioBundle
+	86,  // 134: org.lfedge.eve.info.ZInfoNetworkInstance.vinfo:type_name -> org.lfedge.eve.info.ZInfoVpn
+	108, // 135: org.lfedge.eve.info.ZInfoNetworkInstance.networkErr:type_name -> org.lfedge.eve.info.ErrorInfo
+	34,  // 136: org.lfedge.eve.info.ZInfoNetworkInstance.state:type_name -> org.lfedge.eve.info.ZNetworkInstanceState
+	88,  // 137: org.lfedge.eve.info.ZInfoNetworkInstance.ip_routes:type_name -> org.lfedge.eve.info.IPRoute
+	111, // 138: org.lfedge.eve.info.UsageInfo.createTime:type_name -> google.protobuf.Timestamp
+	111, // 139: org.lfedge.eve.info.UsageInfo.lastRefcountChangeTime:type_name -> google.protobuf.Timestamp
+	89,  // 140: org.lfedge.eve.info.ZInfoVolume.usage:type_name -> org.lfedge.eve.info.UsageInfo
+	90,  // 141: org.lfedge.eve.info.ZInfoVolume.resources:type_name -> org.lfedge.eve.info.VolumeResources
+	2,   // 142: org.lfedge.eve.info.ZInfoVolume.state:type_name -> org.lfedge.eve.info.ZSwState
+	108, // 143: org.lfedge.eve.info.ZInfoVolume.volumeErr:type_name -> org.lfedge.eve.info.ErrorInfo
+	92,  // 144: org.lfedge.eve.info.ZInfoContentTree.resources:type_name -> org.lfedge.eve.info.ContentResources
+	89,  // 145: org.lfedge.eve.info.ZInfoContentTree.usage:type_name -> org.lfedge.eve.info.UsageInfo
+	2,   // 146: org.lfedge.eve.info.ZInfoContentTree.state:type_name -> org.lfedge.eve.info.ZSwState
+	108, // 147: org.lfedge.eve.info.ZInfoContentTree.err:type_name -> org.lfedge.eve.info.ErrorInfo
+	92,  // 148: org.lfedge.eve.info.ZInfoBlob.resources:type_name -> org.lfedge.eve.info.ContentResources
+	89,  // 149: org.lfedge.eve.info.ZInfoBlob.usage:type_name -> org.lfedge.eve.info.UsageInfo
+	2,   // 150: org.lfedge.eve.info.ZInfoBlob.state:type_name -> org.lfedge.eve.info.ZSwState
+	108, // 151: org.lfedge.eve.info.ZInfoBlob.err:type_name -> org.lfedge.eve.info.ErrorInfo
+	94,  // 152: org.lfedge.eve.info.ZInfoBlobList.blob:type_name -> org.lfedge.eve.info.ZInfoBlob
+	1,   // 153: org.lfedge.eve.info.ZInfoMsg.ztype:type_name -> org.lfedge.eve.info.ZInfoTypes
+	66,  // 154: org.lfedge.eve.info.ZInfoMsg.dinfo:type_name -> org.lfedge.eve.info.ZInfoDevice
+	81,  // 155: org.lfedge.eve.info.ZInfoMsg.ainfo:type_name -> org.lfedge.eve.info.ZInfoApp
+	87,  // 156: org.lfedge.eve.info.ZInfoMsg.niinfo:type_name -> org.lfedge.eve.info.ZInfoNetworkInstance
+	91,  // 157: org.lfedge.eve.info.ZInfoMsg.vinfo:type_name -> org.lfedge.eve.info.ZInfoVolume
+	93,  // 158: org.lfedge.eve.info.ZInfoMsg.cinfo:type_name -> org.lfedge.eve.info.ZInfoContentTree
+	95,  // 159: org.lfedge.eve.info.ZInfoMsg.binfo:type_name -> org.lfedge.eve.info.ZInfoBlobList
+	98,  // 160: org.lfedge.eve.info.ZInfoMsg.amdinfo:type_name -> org.lfedge.eve.info.ZInfoAppInstMetaData
+	99,  // 161: org.lfedge.eve.info.ZInfoMsg.evinfo:type_name -> org.lfedge.eve.info.ZInfoEdgeview
+	103, // 162: org.lfedge.eve.info.ZInfoMsg.hwinfo:type_name -> org.lfedge.eve.info.ZInfoHardware
+	100, // 163: org.lfedge.eve.info.ZInfoMsg.locinfo:type_name -> org.lfedge.eve.info.ZInfoLocation
+	118, // 164: org.lfedge.eve.info.ZInfoMsg.patchInfo:type_name -> org.lfedge.eve.info.ZInfoPatchEnvelope
+	79,  // 165: org.lfedge.eve.info.ZInfoMsg.cluster_node:type_name -> org.lfedge.eve.info.ZInfoClusterNode
+	119, // 166: org.lfedge.eve.info.ZInfoMsg.ntp_sources:type_name -> org.lfedge.eve.info.ZInfoNTPSources
+	102, // 167: org.lfedge.eve.info.ZInfoMsg.cluster_info:type_name -> org.lfedge.eve.info.ZInfoKubeCluster
+	101, // 168: org.lfedge.eve.info.ZInfoMsg.cluster_update_info:type_name -> org.lfedge.eve.info.ZInfoKubeClusterUpdateStatus
+	111, // 169: org.lfedge.eve.info.ZInfoMsg.atTimeStamp:type_name -> google.protobuf.Timestamp
+	22,  // 170: org.lfedge.eve.info.ZInfoAppInstMetaData.type:type_name -> org.lfedge.eve.info.AppInstMetaDataType
+	111, // 171: org.lfedge.eve.info.ZInfoEdgeview.expire_time:type_name -> google.protobuf.Timestamp
+	111, // 172: org.lfedge.eve.info.ZInfoEdgeview.started_time:type_name -> google.protobuf.Timestamp
+	111, // 173: org.lfedge.eve.info.ZInfoLocation.utc_timestamp:type_name -> google.protobuf.Timestamp
+	35,  // 174: org.lfedge.eve.info.ZInfoLocation.horizontal_reliability:type_name -> org.lfedge.eve.info.LocReliability
+	35,  // 175: org.lfedge.eve.info.ZInfoLocation.vertical_reliability:type_name -> org.lfedge.eve.info.LocReliability
+	120, // 176: org.lfedge.eve.info.ZInfoKubeClusterUpdateStatus.component:type_name -> org.lfedge.eve.info.KubeComp
+	121, // 177: org.lfedge.eve.info.ZInfoKubeClusterUpdateStatus.status:type_name -> org.lfedge.eve.info.KubeCompUpdateStatus
+	108, // 178: org.lfedge.eve.info.ZInfoKubeClusterUpdateStatus.error:type_name -> org.lfedge.eve.info.ErrorInfo
+	122, // 179: org.lfedge.eve.info.ZInfoKubeCluster.nodes:type_name -> org.lfedge.eve.info.KubeNodeInfo
+	123, // 180: org.lfedge.eve.info.ZInfoKubeCluster.pod_name_spaces:type_name -> org.lfedge.eve.info.KubePodNameSpaceInfo
+	124, // 181: org.lfedge.eve.info.ZInfoKubeCluster.eve_apps:type_name -> org.lfedge.eve.info.KubeEVEAppPodInfo
+	125, // 182: org.lfedge.eve.info.ZInfoKubeCluster.storage:type_name -> org.lfedge.eve.info.KubeStorageInfo
+	126, // 183: org.lfedge.eve.info.ZInfoKubeCluster.eve_vm_apps:type_name -> org.lfedge.eve.info.KubeVMIInfo
+	127, // 184: org.lfedge.eve.info.ZInfoKubeCluster.witness:type_name -> org.lfedge.eve.info.KubeWitnessInfo
+	37,  // 185: org.lfedge.eve.info.ZInfoHardware.disks:type_name -> org.lfedge.eve.info.StorageDiskInfo
+	128, // 186: org.lfedge.eve.info.ZInfoHardware.inventory:type_name -> org.lfedge.eve.info.HardwareInventory
+	52,  // 187: org.lfedge.eve.info.ZInfoConfigItemStatus.ConfigItemsEntry.value:type_name -> org.lfedge.eve.info.ZInfoConfigItem
+	52,  // 188: org.lfedge.eve.info.ZInfoConfigItemStatus.UnknownConfigItemsEntry.value:type_name -> org.lfedge.eve.info.ZInfoConfigItem
+	189, // [189:189] is the sub-list for method output_type
+	189, // [189:189] is the sub-list for method input_type
+	189, // [189:189] is the sub-list for extension type_name
+	189, // [189:189] is the sub-list for extension extendee
+	0,   // [0:189] is the sub-list for field type_name
 }
 
 func init() { file_info_info_proto_init() }
@@ -12402,7 +12668,7 @@ func file_info_info_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_info_info_proto_rawDesc,
-			NumEnums:      34,
+			NumEnums:      36,
 			NumMessages:   70,
 			NumExtensions: 0,
 			NumServices:   0,
