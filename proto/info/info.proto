@@ -493,26 +493,9 @@ enum ZDeviceState {
     // disk during an EVE-kvm <-> EVE-k update. Reported separately from
     // BASEOS_UPDATING because part of the work runs in early boot, before the
     // base-OS A/B install, and may include resizing the persist filesystem.
+    // The phase is reported in ZInfoDevSW.subStatus of the image being
+    // installed (BaseOsStatus UPDATING).
     ZDEVICE_STATE_CONVERTING = 9;
-}
-
-// Sub-state of ZDeviceState, reported in ZInfoDevice.sub_state. Currently it
-// enumerates the phases of the EVE-kvm <-> EVE-k boot-disk conversion reported
-// alongside ZDEVICE_STATE_CONVERTING. Because most of that work runs in early
-// boot with no controller connectivity, EVE reports the furthest-reached
-// sub-state once it can talk to the controller again. Only the phases EVE can
-// actually report are enumerated: the shrink/create/rename steps run in the
-// offline early-boot resizer with no controller link and so are never observed.
-// Sub-states for other device states can be added here later.
-enum ZDeviceSubState {
-    ZDEVICE_SUBSTATE_UNSPECIFIED = 0;
-    // Rebooting into the early-boot resizer to repartition the boot disk
-    // (and, on the shrink path, to free space by shrinking persist offline).
-    ZDEVICE_SUBSTATE_CONVERT_REBOOTING_TO_RESIZE = 1;
-    // Installing the EVE-k (or EVE-kvm) base image into the resized partitions.
-    ZDEVICE_SUBSTATE_CONVERT_INSTALLING = 2;
-    // Rebooting into the converted EVE flavor.
-    ZDEVICE_SUBSTATE_CONVERT_REBOOTING_TO_TARGET = 3;
 }
 
 enum StorageStatus {
@@ -733,12 +716,6 @@ message ZInfoDevice {
   // Device State
   ZDeviceState state = 44;
 
-  // Sub-state of the device state (UNSPECIFIED unless a state defines
-  // sub-states; e.g. progress through the on-disk conversion while state ==
-  // ZDEVICE_STATE_CONVERTING). Declared here next to state for readability;
-  // its tag (61) is out of sequence — see the note at the end of the message.
-  ZDeviceSubState sub_state = 61;
-
   // Is there a local_profile from a local_profile_server?
   // The global_profile from the controller is not echoed in this field.
   string local_profile = 45;
@@ -781,8 +758,10 @@ message ZInfoDevice {
   // CPU_PLACEMENT_ERROR_INSUFFICIENT refusal after one.
   repeated CPUPoolUtilization cpu_pools = 62;
 
-  // NOTE: tag 61 is used by sub_state (ZDeviceSubState), declared above next to
-  // state for readability. Next free tag: 63.
+  // Tag 61 was a device-level sub-state; conversion progress is now reported
+  // in ZInfoDevSW.subStatus. Next free tag: 63.
+  reserved 61;
+  reserved "sub_state";
 }
 
 // OptionalCapabilities indicates any additional capabilities device wants
@@ -1071,6 +1050,19 @@ enum BaseOsSubStatus {
   UPDATE_TESTING      = 5;      // subStatusProgress is time left
   UPDATE_NEED_TEST_CONFIRM = 6; // waiting for controller to commit to new
   UPDATE_DEFERRED = 7; // waiting for current update to finish
+
+  // Phases of the EVE-kvm <-> EVE-k boot-disk conversion, reported while the
+  // device state is ZDEVICE_STATE_CONVERTING. Most of that work runs in early
+  // boot with no controller connectivity, so EVE reports the furthest-reached
+  // phase once it can talk to the controller again. The shrink/create/rename
+  // steps run in the offline early-boot resizer and are never observed.
+  // Rebooting into the early-boot resizer to repartition the boot disk (and,
+  // on the shrink path, to free space by shrinking persist offline).
+  UPDATE_CONVERT_REBOOTING_TO_RESIZE = 8;
+  // Installing the target base image into the resized partitions.
+  UPDATE_CONVERT_INSTALLING = 9;
+  // Rebooting into the converted EVE flavor.
+  UPDATE_CONVERT_REBOOTING_TO_TARGET = 10;
 }
 
 // Per filesystem/partition information
