@@ -3,7 +3,7 @@ version: v2
 modules:
   - path: .
 deps:
-  - buf.build/envoyproxy/protoc-gen-validate
+  - buf.build/bufbuild/protovalidate:v1.2.2
 lint:
   use:
     - STANDARD

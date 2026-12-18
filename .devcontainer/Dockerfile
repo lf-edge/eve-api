@@ -8,7 +8,6 @@ ARG PROTOC_GEN_GO_VERSION=1.31.0
 ARG PROTOC_VERSION=23.4
 ARG OPENAPI_VERSION=91958df0371da5c71794adc92e21cf8fed58df97 # v2.27.2
 ARG GRPC_GATEWAY_VERSION=91958df0371da5c71794adc92e21cf8fed58df97 # 2.27.2
-ARG PROTO_GEN_VALIDATE_VERSION=7b06248484ceeaa947e93ca2747eccf336a88ecc # v1.2.1
 ARG GOOGLEAPIS_VERSION=376467058c288ad34dd7aafa892a95883e4acd0c # master
 ARG PROTO_DEPS_DIR=/proto/.proto_deps
 
@@ -51,12 +50,6 @@ RUN mkdir -p "${PROTO_DEPS_DIR}" && \
     mv "${PROTO_DEPS_DIR}/googleapis-${GOOGLEAPIS_VERSION}" "${PROTO_DEPS_DIR}/googleapis"
 
 
-# Download protoc-gen-validate proto
-RUN mkdir -p "${PROTO_DEPS_DIR}" && \
-    curl -L https://github.com/bufbuild/protoc-gen-validate/archive/${PROTO_GEN_VALIDATE_VERSION}.tar.gz | \
-    tar -xz -C "${PROTO_DEPS_DIR}" && \
-    mv "${PROTO_DEPS_DIR}/protoc-gen-validate-${PROTO_GEN_VALIDATE_VERSION}" "${PROTO_DEPS_DIR}/protoc-gen-validate"
-
 # Download grpc-gateway
 RUN mkdir -p "${PROTO_DEPS_DIR}" && \
     curl -L https://github.com/grpc-ecosystem/grpc-gateway/archive/${GRPC_GATEWAY_VERSION}.tar.gz | \
@@ -69,4 +62,3 @@ RUN go build -C /protodot -o /usr/local/bin/protodot .
 RUN mkdir -p $(go env GOPATH)
 RUN go install google.golang.org/protobuf/cmd/protoc-gen-go@v${PROTOC_GEN_GO_VERSION} && mv /root/go/bin/protoc-gen-go /usr/local/bin/protoc-gen-go
 RUN go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@${OPENAPI_VERSION} && mv /root/go/bin/protoc-gen-openapiv2 /usr/local/bin/protoc-gen-openapiv2
-RUN go install github.com/envoyproxy/protoc-gen-validate@${PROTO_GEN_VALIDATE_VERSION} && mv /root/go/bin/protoc-gen-validate /usr/local/bin/protoc-gen-validate
