@@ -103,16 +103,19 @@ enum AffinityType {
 }
 
 // The complete configuration for an Application Instance
-// When changing key fields such as the drives/volumeRefs or the number
-// of interfaces, the controller is required to issue a purge command i.e.,
-// increase the purge counter. Otherwise there will be an error (The controller
-// can also issue a purge command to re-construct the content of the first
-// drive/volumeRef without any changes.)
-// Some changes such as ACL changes in the interfaces do not require a restart,
-// but all other changes (such as fixedresources and adapters) require a
-// restart command i.e., an increase to the restart counter. The restart counter
-// can also be increased to cause an application instance restart without
-// any other change to the application instance.
+// A change to the drives/volumeRefs is applied when the application instance
+// is purged, i.e., when the controller increases the purge counter. (The
+// controller can also issue a purge command to re-construct the content of the
+// first drive/volumeRef without any changes.)
+// Some changes such as ACL changes in the interfaces are applied at once. All
+// other changes (such as fixedresources, adapters and the interfaces) are
+// applied when the application instance is restarted, i.e., when the
+// controller increases the restart counter, or purged. The controller may send
+// the restart or the purge together with the change or later, for example when
+// the user chooses to: until then EVE keeps the application instance running
+// as it was started and reports the changes waiting for it as a warning in
+// ZInfoApp. The restart counter can also be increased to cause an application
+// instance restart without any other change to the application instance.
 message AppInstanceConfig {
   // deprecated fields
   reserved 14, 24;
